@@ -37,7 +37,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
 
-  <!-- Toast / Message Notification Container (Replaces alert) -->
+  <!-- Toast / Message Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
   <!-- Top Navigation Bar -->
@@ -54,21 +54,8 @@
         </div>
       </div>
 
-      <!-- Right Action Controls -->
+      <!-- Right Action Controls (Auto-sync badge & URL modal dihapus agar tidak terlihat) -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Google Sheet Sync Status & Config Button -->
-        <button onclick="openSheetModal()" id="sheet-status-btn" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">
-          <span id="sheet-indicator-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span class="hidden md:inline">Google Sheets:</span>
-          <span id="sheet-status-label" class="font-semibold text-slate-600 dark:text-slate-300">Auto-Sync OFF</span>
-          <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-500"></i>
-        </button>
-
-        <!-- Manual Sync Button -->
-        <button onclick="syncWithGoogleSheets(false)" title="Sinkronisasi Manual ke Google Sheets" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-          <i id="sync-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
-        </button>
-
         <!-- Theme Toggle -->
         <button onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
           <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
@@ -78,7 +65,7 @@
         <!-- Add Shipment CTA -->
         <button onclick="openNewShipmentModal()" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm shadow-brand-600/20 transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Buat Pengiriman</span>
+          <span>Buat Pengiriman</span>
         </button>
       </div>
     </div>
@@ -98,7 +85,7 @@
         </div>
         <div class="mt-3 flex items-baseline gap-2">
           <h2 id="kpi-total" class="text-2xl font-bold text-slate-900 dark:text-white">0</h2>
-          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Manifest Aktif</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Manifest Aktif</span>
         </div>
       </div>
 
@@ -124,7 +111,7 @@
         </div>
         <div class="mt-3 flex items-baseline gap-2">
           <h2 id="kpi-delivered" class="text-2xl font-bold text-slate-900 dark:text-white">0</h2>
-          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">98.4% SLA</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Selesai</span>
         </div>
       </div>
 
@@ -137,7 +124,7 @@
         </div>
         <div class="mt-3 flex items-baseline gap-2">
           <h2 id="kpi-delayed" class="text-2xl font-bold text-slate-900 dark:text-white">0</h2>
-          <span class="text-xs text-rose-600 dark:text-rose-400 font-medium">Perlu Tindakan</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Perlu Tindakan</span>
         </div>
       </div>
     </section>
@@ -173,7 +160,7 @@
         <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div>
             <h3 class="font-semibold text-base text-slate-900 dark:text-white">Daftar Manifest Pengiriman B2B</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Klik baris pengiriman untuk memantau telemetri & riwayat lokasi</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Klik baris pengiriman untuk memantau detail & riwayat lokasi</p>
           </div>
           <span id="visible-count" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 item</span>
         </div>
@@ -255,198 +242,38 @@
     </div>
   </div>
 
-  <!-- Modal: Konfigurasi Integrasi Google Sheets -->
-  <div id="sheet-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-        <div class="flex items-center gap-2.5">
-          <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
-            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Integrasi Google Sheets</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Sinkronisasi data manifest & tracking ke Google Apps Script</p>
-          </div>
-        </div>
-        <button onclick="closeSheetModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Toggle Auto-Sync (Default: false) -->
-      <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-        <div>
-          <p class="text-sm font-semibold text-slate-900 dark:text-white">Sinkronisasi Otomatis Google Sheets</p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Status bawaan diatur ke <code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-mono text-[11px]">false</code> (nonaktif otomatis)</p>
-        </div>
-        <label class="relative inline-flex items-center cursor-pointer">
-          <input type="checkbox" id="toggle-google-sheet" onchange="toggleGoogleSheetSync(this.checked)" class="sr-only peer">
-          <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-        </label>
-      </div>
-
-      <!-- Webhook URL Input -->
-      <div class="space-y-2">
-        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">URL Web App Google Apps Script</label>
-        <input
-          type="url"
-          id="google-sheet-url"
-          placeholder="https://script.google.com/macros/s/AKfycbx.../exec"
-          class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-xs"
-        />
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">Masukkan URL deployment Web App dari Google Sheets Anda untuk mengirim/mengambil data manifest.</p>
-      </div>
-
-      <!-- Apps Script Reference Snippet -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Kode Google Apps Script (Backend Sheet)</span>
-          <button type="button" onclick="copyAppsScriptCode()" class="text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Skrip
-          </button>
-        </div>
-        <pre id="apps-script-snippet" class="p-3.5 rounded-xl bg-slate-900 text-slate-200 text-[11px] font-mono overflow-x-auto leading-relaxed">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var payload = JSON.parse(e.postData.contents);
-  var rows = payload.shipments || [];
-  sheet.clearContents();
-  sheet.appendRow(["ID Resi", "Klien B2B", "Asal", "Tujuan", "Armada", "Status", "Progress", "ETA"]);
-  rows.forEach(function(item) {
-    sheet.appendRow([item.id, item.client, item.origin, item.destination, item.fleet, item.status, item.progress + "%", item.eta]);
-  });
-  return ContentService.createTextOutput(JSON.stringify({ status: "success", count: rows.length }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-      </div>
-
-      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-        <button type="button" onclick="closeSheetModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Tutup</button>
-        <button type="button" onclick="saveSheetConfig()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Simpan Pengaturan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Application Logic & Google Sheets Integration Script -->
+  <!-- Application Logic & Internal Google Sheets Script -->
   <script>
     /**
-     * KONFIGURASI INTEGRASI GOOGLE SHEETS FRONTEND
-     * Diatur secara default menjadi `false` sesuai permintaan.
+     * KONFIGURASI INTERNAL GOOGLE SHEETS (TERSEMBUNYI DARI UI)
+     * Ubah `enabled: false` menjadi `enabled: true` langsung di file HTML ini jika ingin mengaktifkan pengiriman ke Google Sheets.
      */
     const GOOGLE_SHEETS_CONFIG = {
-      enabled: false, // <-- Diatur ke false secara default
-      webAppUrl: "https://script.google.com/macros/s/AKfycby05jNqN8eywNgbR5H7JP4-IVjmBCkDr8riWhNFPtYwfBTmBXFXg4Ypnk62jk5bh3hKNg/exec",
-      autoSyncIntervalMs: 60000,
-      lastSyncedAt: null
+      enabled: false, // <-- Diubah dari true menjadi false (dapat diedit manual di HTML)
+      webAppUrl: "https://script.google.com/macros/s/AKfycby05jNqN8eywNgbR5H7JP4-IVjmBCkDr8riWhNFPtYwfBTmBXFXg4Ypnk62jk5bh3hKNg/exec"
     };
 
-    // Data Manifest Pengiriman B2B
-    let shipments = [
-      {
-        id: "B2B-90412-JKT",
-        client: "PT Astra Otoparts Tbk",
-        origin: "Sunter, Jakarta Utara",
-        destination: "Rungkut, Surabaya",
-        fleet: "Wingbox Tronton (20 Ton)",
-        driver: "Budi Santoso (B 9482 UYT)",
-        cargo: "Suku Cadang Mesin (18 Palet)",
-        status: "IN_TRANSIT",
-        progress: 68,
-        eta: "10 Des 2026, 19:30 WIB",
-        temp: "28°C (Normal)",
-        timeline: [
-          { time: "10 Des, 11:45 WIB", loc: "GT Kalikangkung, Semarang", desc: "Armada melewati gerbang tol utama, kecepatan stabil 65 km/jam", done: true },
-          { time: "10 Des, 06:20 WIB", loc: "Rest Area KM 260B Brebes", desc: "Pengecekan segel kontainer & pergantian shift pengemudi", done: true },
-          { time: "09 Des, 22:10 WIB", loc: "Hub Logistik Sunter, Jakarta", desc: "Muatan selesai dimuat & segel elektronik diaktifkan", done: true }
-        ]
-      },
-      {
-        id: "B2B-90415-BDO",
-        client: "PT Bio Farma (Persero)",
-        origin: "Pasteur, Bandung",
-        destination: "Cikarang Dry Port, Bekasi",
-        fleet: "Reefer Cold Chain (4 Ton)",
-        driver: "Dedi Kurniawan (D 8821 FGH)",
-        cargo: "Produk Farmasi Cold-Chain (6 Palet)",
-        status: "DELIVERED",
-        progress: 100,
-        eta: "Tiba 10 Des 2026, 09:15 WIB",
-        temp: "4.2°C (Terkunci)",
-        timeline: [
-          { time: "10 Des, 09:15 WIB", loc: "Cikarang Dry Port, Bekasi", desc: "e-POD ditandatangani oleh Kepala Gudang Penerima", done: true },
-          { time: "10 Des, 07:40 WIB", loc: "Tol Japek KM 34", desc: "Suhu ruang kargo terpantau stabil pada 4.2°C", done: true },
-          { time: "10 Des, 05:30 WIB", loc: "Fasilitas Produksi Pasteur, Bandung", desc: "Keberangkatan armada cold-chain sesuai jadwal", done: true }
-        ]
-      },
-      {
-        id: "B2B-90419-SRG",
-        client: "PT Sido Muncul Tbk",
-        origin: "Ungaran, Semarang",
-        destination: "Tanjung Priok, Jakarta",
-        fleet: "Fuso Fighter (8 Ton)",
-        driver: "Slamet Riyadi (H 1945 KLM)",
-        cargo: "Bahan Baku Herbal Ekspor (12 Palet)",
-        status: "DELAYED",
-        progress: 45,
-        eta: "11 Des 2026, 02:00 WIB (+3 Jam)",
-        temp: "30°C (Normal)",
-        timeline: [
-          { time: "10 Des, 11:10 WIB", loc: "Jalur Pantura Pemalang", desc: "Terdapat rekayasa lalu lintas perbaikan jembatan, estimasi mundur 3 jam", done: true },
-          { time: "10 Des, 08:00 WIB", loc: "Hub Distribusi Ungaran", desc: "Dokumen manifest ekspor terverifikasi bea cukai", done: true }
-        ]
-      },
-      {
-        id: "B2B-90423-CKR",
-        client: "PT Unilever Indonesia Tbk",
-        origin: "Jababeka, Cikarang",
-        destination: "Cilegon, Banten",
-        fleet: "CDD Long Box (5 Ton)",
-        driver: "Agus Setiawan (B 9102 KLP)",
-        cargo: "Fast Moving Consumer Goods (10 Palet)",
-        status: "IN_TRANSIT",
-        progress: 82,
-        eta: "10 Des 2026, 14:45 WIB",
-        temp: "27°C (Normal)",
-        timeline: [
-          { time: "10 Des, 12:05 WIB", loc: "Tol Tangerang - Merak KM 68", desc: "Menuju pintu keluar Cilegon Timur", done: true },
-          { time: "10 Des, 09:30 WIB", loc: "Pusat Distribusi Jababeka", desc: "Armada berangkat menuju Hub Banten", done: true }
-        ]
-      }
-    ];
+    // Data Manifest Pengiriman B2B (Kosong / Tidak ada historis lama saat deploy)
+    let shipments = [];
 
-    let selectedShipmentId = shipments[0].id;
+    let selectedShipmentId = null;
     let activeFilter = "ALL";
     let searchQuery = "";
 
     // Inisialisasi saat halaman dimuat
     document.addEventListener("DOMContentLoaded", () => {
-      updateSheetStatusUI();
       renderDashboard();
       lucide.createIcons();
     });
 
     /**
-     * Fungsi Sinkronisasi dengan Google Sheets
-     * Mengecek apakah GOOGLE_SHEETS_CONFIG.enabled bernilai true sebelum mengirim data
+     * Fungsi Internal Sinkronisasi ke Google Sheets
+     * Berjalan di belakang layar hanya jika GOOGLE_SHEETS_CONFIG.enabled bernilai true
      */
-    async function syncWithGoogleSheets(isManualTrigger = false) {
-      if (!GOOGLE_SHEETS_CONFIG.enabled && !isManualTrigger) {
+    async function syncWithGoogleSheets() {
+      if (!GOOGLE_SHEETS_CONFIG.enabled || !GOOGLE_SHEETS_CONFIG.webAppUrl) {
         return;
       }
-
-      if (!GOOGLE_SHEETS_CONFIG.enabled && isManualTrigger) {
-        showToast("Sinkronisasi Google Sheets dalam mode OFF (false). Aktifkan di pengaturan Google Sheets untuk mengirim data.", "warning");
-        openSheetModal();
-        return;
-      }
-
-      if (!GOOGLE_SHEETS_CONFIG.webAppUrl) {
-        showToast("URL Web App Google Sheets belum diisi. Silakan masukkan URL terlebih dahulu.", "warning");
-        openSheetModal();
-        return;
-      }
-
-      const syncIcon = document.getElementById("sync-icon");
-      if (syncIcon) syncIcon.classList.add("animate-spin");
 
       try {
         await fetch(GOOGLE_SHEETS_CONFIG.webAppUrl, {
@@ -458,88 +285,9 @@
             shipments: shipments
           })
         });
-
-        GOOGLE_SHEETS_CONFIG.lastSyncedAt = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-        updateSheetStatusUI();
-        showToast("Data manifest berhasil disinkronkan ke Google Sheets.", "success");
       } catch (error) {
         console.error("Google Sheets Sync Error:", error);
-        showToast("Gagal terhubung ke Google Sheets. Periksa URL Web App Anda.", "error");
-      } finally {
-        if (syncIcon) syncIcon.classList.remove("animate-spin");
       }
-    }
-
-    function toggleGoogleSheetSync(isChecked) {
-      GOOGLE_SHEETS_CONFIG.enabled = Boolean(isChecked);
-      updateSheetStatusUI();
-      showToast(
-        GOOGLE_SHEETS_CONFIG.enabled
-          ? "Sinkronisasi Google Sheets diaktifkan (true)."
-          : "Sinkronisasi Google Sheets dinonaktifkan (false).",
-        "info"
-      );
-    }
-
-    function updateSheetStatusUI() {
-      const dot = document.getElementById("sheet-indicator-dot");
-      const label = document.getElementById("sheet-status-label");
-      const checkbox = document.getElementById("toggle-google-sheet");
-      const urlInput = document.getElementById("google-sheet-url");
-
-      if (checkbox) checkbox.checked = GOOGLE_SHEETS_CONFIG.enabled;
-      if (urlInput && GOOGLE_SHEETS_CONFIG.webAppUrl) urlInput.value = GOOGLE_SHEETS_CONFIG.webAppUrl;
-
-      if (GOOGLE_SHEETS_CONFIG.enabled) {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-        label.textContent = GOOGLE_SHEETS_CONFIG.lastSyncedAt ? `Synced (${GOOGLE_SHEETS_CONFIG.lastSyncedAt})` : "Auto-Sync ON";
-        label.className = "font-semibold text-emerald-600 dark:text-emerald-400";
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-slate-400";
-        label.textContent = "Auto-Sync OFF";
-        label.className = "font-semibold text-slate-600 dark:text-slate-300";
-      }
-    }
-
-    function openSheetModal() {
-      updateSheetStatusUI();
-      const modal = document.getElementById("sheet-config-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      lucide.createIcons();
-    }
-
-    function closeSheetModal() {
-      const modal = document.getElementById("sheet-config-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function saveSheetConfig() {
-      const urlVal = document.getElementById("google-sheet-url").value.trim();
-      const isEnabled = document.getElementById("toggle-google-sheet").checked;
-
-      GOOGLE_SHEETS_CONFIG.webAppUrl = urlVal;
-      GOOGLE_SHEETS_CONFIG.enabled = isEnabled;
-
-      updateSheetStatusUI();
-      closeSheetModal();
-      showToast("Konfigurasi Google Sheets disimpan.", "success");
-
-      if (GOOGLE_SHEETS_CONFIG.enabled && GOOGLE_SHEETS_CONFIG.webAppUrl) {
-        syncWithGoogleSheets(false);
-      }
-    }
-
-    function copyAppsScriptCode() {
-      const codeText = document.getElementById("apps-script-snippet").innerText;
-      const tempTextArea = document.createElement("textarea");
-      tempTextArea.value = codeText;
-      document.body.appendChild(tempTextArea);
-      tempTextArea.select();
-      document.execCommand("copy");
-      document.body.removeChild(tempTextArea);
-      showToast("Kode Google Apps Script disalin ke clipboard.", "success");
     }
 
     // Render seluruh komponen dashboard
@@ -592,12 +340,14 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="p-10 text-center space-y-2">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400">
-              <i data-lucide="search-x" class="w-6 h-6"></i>
+          <div class="p-12 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
             </div>
-            <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Manifest tidak ditemukan</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Coba ubah kata kunci pencarian atau filter status pengiriman.</p>
+            <div>
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Belum ada data pengiriman</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Klik tombol <strong>+ Buat Pengiriman</strong> di kanan atas untuk menambahkan manifest baru.</p>
+            </div>
           </div>
         `;
         return;
@@ -605,43 +355,34 @@
 
       container.innerHTML = filtered.map(item => {
         const isSelected = item.id === selectedShipmentId;
-        const activeClasses = isSelected
-          ? "bg-brand-50/70 dark:bg-brand-950/30 border-l-4 border-l-brand-600"
-          : "hover:bg-slate-50 dark:hover:bg-slate-800/40 border-l-4 border-l-transparent";
-
-        const progressColor =
-          item.status === "DELIVERED" ? "bg-emerald-500" :
-          item.status === "DELAYED" ? "bg-rose-500" : "bg-brand-600";
+        const barColor = item.status === "DELIVERED" ? "bg-emerald-500" : item.status === "DELAYED" ? "bg-rose-500" : "bg-brand-600";
 
         return `
-          <div onclick="selectShipment('${item.id}')" class="p-4 sm:p-5 cursor-pointer transition-all ${activeClasses}">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">${item.id}</span>
-                  <span class="text-slate-300 dark:text-slate-700">•</span>
-                  <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${item.fleet}</span>
-                </div>
-                <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base mt-1">${item.client}</h4>
+          <div onclick="selectShipment('${item.id}')" class="p-4 sm:p-5 cursor-pointer transition ${isSelected ? 'bg-brand-50/60 dark:bg-brand-950/30 border-l-4 border-l-brand-600' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">${item.id}</span>
+                <span class="text-slate-300 dark:text-slate-700">&bull;</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">${item.fleet}</span>
               </div>
               ${getStatusBadge(item.status)}
             </div>
 
-            <!-- Route Summary -->
-            <div class="mt-3 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-              <span class="font-medium truncate max-w-[140px] sm:max-w-[180px]">${item.origin}</span>
+            <h4 class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">${item.client}</h4>
+
+            <div class="mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <span class="truncate">${item.origin}</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-              <span class="font-medium truncate max-w-[140px] sm:max-w-[180px]">${item.destination}</span>
+              <span class="truncate font-medium">${item.destination}</span>
             </div>
 
-            <!-- Progress Bar -->
-            <div class="mt-3.5 space-y-1.5">
+            <div class="mt-3 space-y-1.5">
               <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                 <span>ETA: <strong class="text-slate-700 dark:text-slate-200">${item.eta}</strong></span>
                 <span class="font-semibold">${item.progress}%</span>
               </div>
               <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full ${progressColor} rounded-full transition-all duration-500" style="width: ${item.progress}%"></div>
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${item.progress}%"></div>
               </div>
             </div>
           </div>
@@ -651,10 +392,20 @@
 
     function renderDetailPanel() {
       const panel = document.getElementById("detail-panel");
-      const shipment = shipments.find(s => s.id === selectedShipmentId) || shipments[0];
+      const shipment = shipments.find(s => s.id === selectedShipmentId);
 
       if (!shipment) {
-        panel.innerHTML = `<p class="text-sm text-slate-500">Pilih pengiriman untuk melihat detail.</p>`;
+        panel.innerHTML = `
+          <div class="py-16 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="map-pin" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Detail & Telemetri Kosong</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pilih atau buat pengiriman baru untuk memantau status perjalanan.</p>
+            </div>
+          </div>
+        `;
         return;
       }
 
@@ -663,47 +414,52 @@
           <!-- Header Detail -->
           <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
-              <span class="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400">${shipment.id}</span>
-              <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">${shipment.client}</h3>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">${shipment.id}</span>
+                <button onclick="copyTrackingId('${shipment.id}')" title="Salin Nomor Resi" class="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-1">${shipment.client}</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${shipment.cargo}</p>
             </div>
-            <button onclick="copyTrackingId('${shipment.id}')" title="Salin Nomor Resi" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
-              <i data-lucide="copy" class="w-4 h-4"></i>
-            </button>
+            ${getStatusBadge(shipment.status)}
           </div>
 
-          <!-- Telemetry Grid -->
+          <!-- Info Grid -->
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
               <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Pengemudi & Nopol</span>
-              <span class="text-xs font-semibold text-slate-900 dark:text-white mt-1 block">${shipment.driver}</span>
+              <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-0.5 block">${shipment.driver}</span>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
               <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Sensor Suhu Kargo</span>
-              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1 block">${shipment.temp}</span>
+              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 block">${shipment.temp}</span>
             </div>
           </div>
 
-          <!-- Quick Action Status Update -->
+          <!-- Action Quick Update -->
           ${shipment.status !== "DELIVERED" ? `
-            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-brand-50/70 dark:bg-brand-950/30 border border-brand-100 dark:border-brand-900/50">
+            <div class="p-3.5 rounded-xl bg-brand-50/70 dark:bg-brand-950/30 border border-brand-100 dark:border-brand-900/50 flex items-center justify-between gap-3">
               <span class="text-xs font-medium text-brand-900 dark:text-brand-200">Konfirmasi tiba di tujuan?</span>
-              <button onclick="markAsDelivered('${shipment.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm">
+              <button onclick="markAsDelivered('${shipment.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
                 Selesaikan POD
               </button>
             </div>
           ` : ""}
 
-          <!-- Live Tracking Timeline -->
+          <!-- Timeline -->
           <div>
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Riwayat Perjalanan & Telemetri</h4>
-            <div class="relative pl-5 border-l-2 border-slate-200 dark:border-slate-700 space-y-5">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Riwayat Perjalanan & Telemetri</h4>
+            <div class="space-y-4 relative before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
               ${shipment.timeline.map((step, idx) => `
-                <div class="relative">
-                  <span class="absolute -left-[25px] top-1 w-3 h-3 rounded-full border-2 border-white dark:border-slate-900 ${idx === 0 ? 'bg-brand-600 ring-4 ring-brand-100 dark:ring-brand-950' : 'bg-slate-400 dark:bg-slate-600'}"></span>
-                  <p class="text-[11px] font-semibold text-slate-400">${step.time}</p>
-                  <p class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">${step.loc}</p>
-                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">${step.desc}</p>
+                <div class="relative pl-7">
+                  <span class="absolute left-0 top-1 w-4 h-4 rounded-full border-2 ${idx === 0 ? 'border-brand-600 bg-brand-100 dark:bg-brand-950' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900'} flex items-center justify-center">
+                    <span class="w-1.5 h-1.5 rounded-full ${idx === 0 ? 'bg-brand-600' : 'bg-slate-400'}"></span>
+                  </span>
+                  <p class="text-[11px] font-medium text-slate-400">${step.time}</p>
+                  <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-0.5">${step.loc}</p>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${step.desc}</p>
                 </div>
               `).join("")}
             </div>
@@ -712,54 +468,49 @@
       `;
     }
 
-    // Interaksi Pengguna
+    // Interaksi & Filter
     function selectShipment(id) {
       selectedShipmentId = id;
-      renderShipmentList();
-      renderDetailPanel();
-      lucide.createIcons();
+      renderDashboard();
     }
 
-    function setFilter(status) {
-      activeFilter = status;
+    function setFilter(filter) {
+      activeFilter = filter;
       document.querySelectorAll(".filter-btn").forEach(btn => {
-        if (btn.dataset.filter === status) {
+        if (btn.dataset.filter === filter) {
           btn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition";
         } else {
           btn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
         }
       });
-      renderShipmentList();
-      lucide.createIcons();
+      renderDashboard();
     }
 
-    function handleSearch(value) {
-      searchQuery = value;
-      renderShipmentList();
-      lucide.createIcons();
+    function handleSearch(val) {
+      searchQuery = val;
+      renderDashboard();
     }
 
     function markAsDelivered(id) {
       const target = shipments.find(s => s.id === id);
       if (!target) return;
-
+      const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
       target.status = "DELIVERED";
       target.progress = 100;
-      target.eta = "Tiba Baru Saja";
+      target.eta = `Tiba Hari Ini, ${nowStr} WIB`;
       target.timeline.unshift({
-        time: "Baru saja",
+        time: `Hari Ini, ${nowStr} WIB`,
         loc: target.destination,
-        desc: "e-POD dikonfirmasi diterima oleh pihak gudang tujuan",
+        desc: "e-POD dikonfirmasi selesai oleh operator pusat",
         done: true
       });
-
       renderDashboard();
-      showToast(`Manifest ${id} ditandai sebagai Terkirim (POD).`, "success");
-      syncWithGoogleSheets(false);
+      showToast(`Pengiriman ${id} ditandai Terkirim (POD).`, "success");
+      syncWithGoogleSheets();
     }
 
     function copyTrackingId(id) {
-      const tempInput = document.createElement("input");
+      const tempInput = document.createElement("textarea");
       tempInput.value = id;
       document.body.appendChild(tempInput);
       tempInput.select();
@@ -782,8 +533,8 @@
       modal.classList.remove("flex");
     }
 
-    function handleCreateShipment(event) {
-      event.preventDefault();
+    function handleCreateShipment(e) {
+      e.preventDefault();
       const client = document.getElementById("input-client").value.trim();
       const fleet = document.getElementById("input-fleet").value;
       const origin = document.getElementById("input-origin").value.trim();
@@ -792,7 +543,8 @@
       const eta = document.getElementById("input-eta").value.trim();
 
       const randomNum = Math.floor(10000 + Math.random() * 90000);
-      const newId = `B2B-${randomNum}-IDN`;
+      const newId = `B2B-${randomNum}-ID`;
+      const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 
       const newShipment = {
         id: newId,
@@ -800,17 +552,17 @@
         origin,
         destination,
         fleet,
-        driver: "Armada Terjadwal (GPS Aktif)",
+        driver: "Armada Terjadwal (B 9021 XTR)",
         cargo,
         status: "IN_TRANSIT",
         progress: 15,
         eta,
-        temp: "27°C (Normal)",
+        temp: "26°C (Normal)",
         timeline: [
           {
-            time: "Baru saja",
+            time: `Hari Ini, ${nowStr} WIB`,
             loc: origin,
-            desc: "Manifest B2B diterbitkan & armada memulai perjalanan",
+            desc: "Manifest dibuat & armada mulai bergerak dari hub asal",
             done: true
           }
         ]
@@ -822,22 +574,15 @@
       closeNewShipmentModal();
       renderDashboard();
       showToast(`Manifest baru ${newId} berhasil dibuat.`, "success");
-      syncWithGoogleSheets(false);
+      syncWithGoogleSheets();
     }
 
     // Dark Mode Toggle
     function toggleTheme() {
-      const htmlEl = document.documentElement;
-      if (htmlEl.classList.contains("dark")) {
-        htmlEl.classList.remove("dark");
-        htmlEl.classList.add("light");
-      } else {
-        htmlEl.classList.remove("light");
-        htmlEl.classList.add("dark");
-      }
+      document.documentElement.classList.toggle("dark");
     }
 
-    // Custom Toast Notification (Pengganti alert())
+    // Custom Toast Notification
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
       const toast = document.createElement("div");
@@ -846,7 +591,7 @@
         success: "bg-emerald-600 text-white",
         warning: "bg-amber-600 text-white",
         error: "bg-rose-600 text-white",
-        info: "bg-slate-900 dark:bg-slate-800 text-white border border-slate-700"
+        info: "bg-slate-800 text-white dark:bg-slate-700"
       };
 
       toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
@@ -854,7 +599,7 @@
 
       container.appendChild(toast);
       setTimeout(() => {
-        toast.classList.add("opacity-0", "translate-y-2");
+        toast.style.opacity = "0";
         setTimeout(() => toast.remove(), 300);
       }, 3500);
     }
