@@ -1,608 +1,1370 @@
 <!DOCTYPE html>
-<html lang="id" class="light">
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pantau B2B - Logistik & Tracking</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              900: '#1e3a8a',
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantau B2B - Sistem Tracking & Bukti Pengiriman</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
             }
-          }
         }
-      }
-    }
-  </script>
+    </script>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- Toast / Message Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Logo -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-600/20">
-          <i data-lucide="truck" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none">Pantau B2B</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enterprise Logistics & Fleet Control</p>
-        </div>
-      </div>
-
-      <!-- Right Action Controls (Auto-sync badge & URL modal dihapus agar tidak terlihat) -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Theme Toggle -->
-        <button onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
-          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
-        </button>
-
-        <!-- Add Shipment CTA -->
-        <button onclick="openNewShipmentModal()" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm shadow-brand-600/20 transition">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Buat Pengiriman</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Dashboard Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-
-    <!-- KPI Summary Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Pengiriman</span>
-          <div class="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
-            <i data-lucide="package" class="w-4 h-4"></i>
-          </div>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <h2 id="kpi-total" class="text-2xl font-bold text-slate-900 dark:text-white">0</h2>
-          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Manifest Aktif</span>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dalam Perjalanan</span>
-          <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
-            <i data-lucide="navigation" class="w-4 h-4"></i>
-          </div>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <h2 id="kpi-transit" class="text-2xl font-bold text-slate-900 dark:text-white">0</h2>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Armada Berjalan</span>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Terkirim (POD)</span>
-          <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          </div>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <h2 id="kpi-delivered" class="text-2xl font-bold text-slate-900 dark:text-white">0</h2>
-          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Selesai</span>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kendala / Tertunda</span>
-          <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
-            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-          </div>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <h2 id="kpi-delayed" class="text-2xl font-bold text-slate-900 dark:text-white">0</h2>
-          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Perlu Tindakan</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Search & Filter Toolbar -->
-    <section class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-      <!-- Search Input -->
-      <div class="relative flex-1 max-w-md">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input
-          type="text"
-          id="search-input"
-          oninput="handleSearch(this.value)"
-          placeholder="Cari No. Resi, Klien B2B, atau Rute Kota..."
-          class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-        />
-      </div>
-
-      <!-- Status Filter Pills -->
-      <div class="flex flex-wrap items-center gap-2" id="filter-buttons">
-        <button onclick="setFilter('ALL')" data-filter="ALL" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition">Semua</button>
-        <button onclick="setFilter('IN_TRANSIT')" data-filter="IN_TRANSIT" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Dalam Perjalanan</button>
-        <button onclick="setFilter('DELIVERED')" data-filter="DELIVERED" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Terkirim</button>
-        <button onclick="setFilter('DELAYED')" data-filter="DELAYED" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Tertunda</button>
-      </div>
-    </section>
-
-    <!-- Main Split View: Shipment List + Live Telemetry & Timeline -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- Left Column: Shipment Manifest Table / Cards (7 cols) -->
-      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div>
-            <h3 class="font-semibold text-base text-slate-900 dark:text-white">Daftar Manifest Pengiriman B2B</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Klik baris pengiriman untuk memantau detail & riwayat lokasi</p>
-          </div>
-          <span id="visible-count" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 item</span>
-        </div>
-
-        <div id="shipment-list" class="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[600px] overflow-y-auto">
-          <!-- Rendered dynamically by JS -->
-        </div>
-      </div>
-
-      <!-- Right Column: Selected Shipment Detail & Telemetry (5 cols) -->
-      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 sm:p-6 sticky top-24">
-        <div id="detail-panel">
-          <!-- Rendered dynamically by JS -->
-        </div>
-      </div>
-
-    </section>
-  </main>
-
-  <!-- Modal: Buat Pengiriman Baru -->
-  <div id="new-shipment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-        <div class="flex items-center gap-2.5">
-          <div class="p-2 rounded-xl bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400">
-            <i data-lucide="package-plus" class="w-5 h-5"></i>
-          </div>
-          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Buat Manifest Pengiriman B2B</h3>
-        </div>
-        <button onclick="closeNewShipmentModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form id="new-shipment-form" onsubmit="handleCreateShipment(event)" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nama Perusahaan Klien</label>
-            <input type="text" id="input-client" required placeholder="PT Mitra Industri Tbk" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Jenis Armada</label>
-            <select id="input-fleet" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
-              <option value="Wingbox Tronton (20 Ton)">Wingbox Tronton (20 Ton)</option>
-              <option value="CDD Long Box (5 Ton)">CDD Long Box (5 Ton)</option>
-              <option value="Fuso Fighter (8 Ton)">Fuso Fighter (8 Ton)</option>
-              <option value="Reefer Cold Chain (4 Ton)">Reefer Cold Chain (4 Ton)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kota Asal (Hub)</label>
-            <input type="text" id="input-origin" required placeholder="Cikarang, Bekasi" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kota Tujuan</label>
-            <input type="text" id="input-destination" required placeholder="Rungkut, Surabaya" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Muatan / Kargo</label>
-            <input type="text" id="input-cargo" required placeholder="Komponen Otomotif (14 Palet)" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Estimasi Tiba (ETA)</label>
-            <input type="text" id="input-eta" required placeholder="12 Des 2026, 14:00 WIB" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-        </div>
-
-        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <button type="button" onclick="closeNewShipmentModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">Simpan & Lacak</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Application Logic & Internal Google Sheets Script -->
-  <script>
-    /**
-     * KONFIGURASI INTERNAL GOOGLE SHEETS (TERSEMBUNYI DARI UI)
-     * Ubah `enabled: false` menjadi `enabled: true` langsung di file HTML ini jika ingin mengaktifkan pengiriman ke Google Sheets.
-     */
-    const GOOGLE_SHEETS_CONFIG = {
-      enabled: false, // <-- Diubah dari true menjadi false (dapat diedit manual di HTML)
-      webAppUrl: "https://script.google.com/macros/s/AKfycby05jNqN8eywNgbR5H7JP4-IVjmBCkDr8riWhNFPtYwfBTmBXFXg4Ypnk62jk5bh3hKNg/exec"
-    };
-
-    // Data Manifest Pengiriman B2B (Kosong / Tidak ada historis lama saat deploy)
-    let shipments = [];
-
-    let selectedShipmentId = null;
-    let activeFilter = "ALL";
-    let searchQuery = "";
-
-    // Inisialisasi saat halaman dimuat
-    document.addEventListener("DOMContentLoaded", () => {
-      renderDashboard();
-      lucide.createIcons();
-    });
-
-    /**
-     * Fungsi Internal Sinkronisasi ke Google Sheets
-     * Berjalan di belakang layar hanya jika GOOGLE_SHEETS_CONFIG.enabled bernilai true
-     */
-    async function syncWithGoogleSheets() {
-      if (!GOOGLE_SHEETS_CONFIG.enabled || !GOOGLE_SHEETS_CONFIG.webAppUrl) {
-        return;
-      }
-
-      try {
-        await fetch(GOOGLE_SHEETS_CONFIG.webAppUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            timestamp: new Date().toISOString(),
-            shipments: shipments
-          })
-        });
-      } catch (error) {
-        console.error("Google Sheets Sync Error:", error);
-      }
-    }
-
-    // Render seluruh komponen dashboard
-    function renderDashboard() {
-      updateKPIs();
-      renderShipmentList();
-      renderDetailPanel();
-      lucide.createIcons();
-    }
-
-    function updateKPIs() {
-      const total = shipments.length;
-      const inTransit = shipments.filter(s => s.status === "IN_TRANSIT").length;
-      const delivered = shipments.filter(s => s.status === "DELIVERED").length;
-      const delayed = shipments.filter(s => s.status === "DELAYED").length;
-
-      document.getElementById("kpi-total").textContent = total;
-      document.getElementById("kpi-transit").textContent = inTransit;
-      document.getElementById("kpi-delivered").textContent = delivered;
-      document.getElementById("kpi-delayed").textContent = delayed;
-    }
-
-    function getStatusBadge(status) {
-      switch (status) {
-        case "IN_TRANSIT":
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Dalam Perjalanan</span>`;
-        case "DELIVERED":
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Terkirim (POD)</span>`;
-        case "DELAYED":
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Tertunda</span>`;
-        default:
-          return "";
-      }
-    }
-
-    function renderShipmentList() {
-      const container = document.getElementById("shipment-list");
-      const filtered = shipments.filter(item => {
-        const matchesFilter = activeFilter === "ALL" || item.status === activeFilter;
-        const q = searchQuery.toLowerCase();
-        const matchesSearch =
-          item.id.toLowerCase().includes(q) ||
-          item.client.toLowerCase().includes(q) ||
-          item.origin.toLowerCase().includes(q) ||
-          item.destination.toLowerCase().includes(q);
-        return matchesFilter && matchesSearch;
-      });
-
-      document.getElementById("visible-count").textContent = `${filtered.length} item`;
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="p-12 text-center space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
-              <i data-lucide="inbox" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Belum ada data pengiriman</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Klik tombol <strong>+ Buat Pengiriman</strong> di kanan atas untuk menambahkan manifest baru.</p>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = filtered.map(item => {
-        const isSelected = item.id === selectedShipmentId;
-        const barColor = item.status === "DELIVERED" ? "bg-emerald-500" : item.status === "DELAYED" ? "bg-rose-500" : "bg-brand-600";
-
-        return `
-          <div onclick="selectShipment('${item.id}')" class="p-4 sm:p-5 cursor-pointer transition ${isSelected ? 'bg-brand-50/60 dark:bg-brand-950/30 border-l-4 border-l-brand-600' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2">
-                <span class="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">${item.id}</span>
-                <span class="text-slate-300 dark:text-slate-700">&bull;</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">${item.fleet}</span>
-              </div>
-              ${getStatusBadge(item.status)}
-            </div>
-
-            <h4 class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">${item.client}</h4>
-
-            <div class="mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-              <span class="truncate">${item.origin}</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-              <span class="truncate font-medium">${item.destination}</span>
-            </div>
-
-            <div class="mt-3 space-y-1.5">
-              <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                <span>ETA: <strong class="text-slate-700 dark:text-slate-200">${item.eta}</strong></span>
-                <span class="font-semibold">${item.progress}%</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${item.progress}%"></div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderDetailPanel() {
-      const panel = document.getElementById("detail-panel");
-      const shipment = shipments.find(s => s.id === selectedShipmentId);
-
-      if (!shipment) {
-        panel.innerHTML = `
-          <div class="py-16 text-center space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
-              <i data-lucide="map-pin" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Detail & Telemetri Kosong</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pilih atau buat pengiriman baru untuk memantau status perjalanan.</p>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      panel.innerHTML = `
-        <div class="space-y-5">
-          <!-- Header Detail -->
-          <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">${shipment.id}</span>
-                <button onclick="copyTrackingId('${shipment.id}')" title="Salin Nomor Resi" class="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-              <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-1">${shipment.client}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${shipment.cargo}</p>
-            </div>
-            ${getStatusBadge(shipment.status)}
-          </div>
-
-          <!-- Info Grid -->
-          <div class="grid grid-cols-2 gap-3">
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-              <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Pengemudi & Nopol</span>
-              <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-0.5 block">${shipment.driver}</span>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-              <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Sensor Suhu Kargo</span>
-              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 block">${shipment.temp}</span>
-            </div>
-          </div>
-
-          <!-- Action Quick Update -->
-          ${shipment.status !== "DELIVERED" ? `
-            <div class="p-3.5 rounded-xl bg-brand-50/70 dark:bg-brand-950/30 border border-brand-100 dark:border-brand-900/50 flex items-center justify-between gap-3">
-              <span class="text-xs font-medium text-brand-900 dark:text-brand-200">Konfirmasi tiba di tujuan?</span>
-              <button onclick="markAsDelivered('${shipment.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                Selesaikan POD
-              </button>
-            </div>
-          ` : ""}
-
-          <!-- Timeline -->
-          <div>
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Riwayat Perjalanan & Telemetri</h4>
-            <div class="space-y-4 relative before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
-              ${shipment.timeline.map((step, idx) => `
-                <div class="relative pl-7">
-                  <span class="absolute left-0 top-1 w-4 h-4 rounded-full border-2 ${idx === 0 ? 'border-brand-600 bg-brand-100 dark:bg-brand-950' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900'} flex items-center justify-center">
-                    <span class="w-1.5 h-1.5 rounded-full ${idx === 0 ? 'bg-brand-600' : 'bg-slate-400'}"></span>
-                  </span>
-                  <p class="text-[11px] font-medium text-slate-400">${step.time}</p>
-                  <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-0.5">${step.loc}</p>
-                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${step.desc}</p>
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-600/20">
+                    <i class="fa-solid fa-boxes-packing text-lg"></i>
                 </div>
-              `).join("")}
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900">Pantau <span class="text-brand-600">B2B</span></h1>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">Logistik & Dokumentasi Serah Terima</p>
+                </div>
             </div>
-          </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="syncFromGoogleSheet(true)" title="Sinkronkan Data" class="w-9 h-9 rounded-xl text-slate-500 hover:text-brand-600 hover:bg-slate-100 flex items-center justify-center transition">
+                    <i id="sync-icon" class="fa-solid fa-rotate-right text-sm"></i>
+                </button>
+                <button type="button" onclick="openModal('modal-pickup')" class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-brand-600/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Input Pick Up Baru</span>
+                </button>
+            </div>
         </div>
-      `;
-    }
+    </header>
 
-    // Interaksi & Filter
-    function selectShipment(id) {
-      selectedShipmentId = id;
-      renderDashboard();
-    }
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pengiriman</p>
+                    <p id="stat-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+            </div>
 
-    function setFilter(filter) {
-      activeFilter = filter;
-      document.querySelectorAll(".filter-btn").forEach(btn => {
-        if (btn.dataset.filter === filter) {
-          btn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition";
-        } else {
-          btn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+            <div class="bg-white p-5 rounded-2xl border border-amber-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Dalam Pengiriman (Pick Up)</p>
+                    <p id="stat-transit" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Sudah Diterima Baik</p>
+                    <p id="stat-delivered" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm mb-6 space-y-4">
+            <!-- Row 1: Status Tabs & Search Input -->
+            <div class="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+                <!-- Filter Tabs -->
+                <div class="flex bg-slate-100 p-1 rounded-xl overflow-x-auto">
+                    <button type="button" onclick="setFilter('ALL')" id="tab-ALL" class="filter-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition bg-white text-slate-900 shadow-sm whitespace-nowrap">
+                        Semua Status
+                    </button>
+                    <button type="button" onclick="setFilter('PICKED_UP')" id="tab-PICKED_UP" class="filter-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900 whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 inline-block mr-1.5"></span>Pick Up / Dikirim
+                    </button>
+                    <button type="button" onclick="setFilter('DELIVERED')" id="tab-DELIVERED" class="filter-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900 whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1.5"></span>Diterima Baik
+                    </button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full md:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input" oninput="renderShipments()" placeholder="Cari No. SJ, Perusahaan, Barang..." 
+                        class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- Row 2: Filter Periode Historis (Semua Waktu & Pilih Tanggal + Tombol Cari) -->
+            <div class="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center justify-between sm:justify-start gap-2.5">
+                    <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                        <i class="fa-regular fa-calendar-days text-brand-600"></i> Periode Historis:
+                    </span>
+                    <button type="button" onclick="clearDateFilter()" id="btn-all-dates"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-brand-600 text-white shadow-xs">
+                        Semua Waktu
+                    </button>
+                </div>
+
+                <!-- Input Pilih Tanggal Rapi & Tombol Enter/Cari -->
+                <form onsubmit="applyDateFilter(event)" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 flex-1">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5 pl-0.5">Dari Tanggal</span>
+                            <input type="date" id="date-start" onkeydown="handleDateKeydown(event)" aria-label="Tanggal Mulai"
+                                class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <span class="text-xs text-slate-400 font-semibold pt-4">s/d</span>
+                        <div class="flex flex-col">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5 pl-0.5">Sampai Tanggal</span>
+                            <input type="date" id="date-end" onkeydown="handleDateKeydown(event)" aria-label="Tanggal Akhir"
+                                class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+                    <button type="submit" id="btn-apply-date"
+                        class="sm:self-end bg-brand-600 hover:bg-brand-700 active:scale-95 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-xs transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Cari / Enter</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Shipments List Container -->
+        <div id="shipments-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Cards will be rendered here via JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center my-4">
+            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-800">Tidak ada data pengiriman ditemukan</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Belum ada historis pengiriman yang sesuai dengan filter atau kata kunci pencarian Anda.</p>
+            <button onclick="openModal('modal-pickup')" class="mt-5 bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition inline-flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Buat Data Pick Up Pertama
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+            <p>&copy; 2026 Pantau B2B Logistics Tracker. Sistem Dokumentasi Serah Terima Barang.</p>
+            <p>Data tersimpan secara lokal di browser Anda.</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: INPUT PICK UP (SEBELUM DIKIRIM)                              -->
+    <!-- ===================================================================== -->
+    <div id="modal-pickup" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-100 overflow-hidden my-auto animate-fade-in">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-truck-ramp-box"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Input Barang Pick Up (Sebelum Kirim)</h2>
+                        <p class="text-xs text-slate-500">Dokumentasi kondisi awal barang sebelum berangkat</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-pickup')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="form-pickup" onsubmit="handlePickupSubmit(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. Surat Jalan / Resi B2B *</label>
+                        <input type="text" id="pu-sj" required placeholder="Contoh: SJ-B2B-2026-089" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pick Up *</label>
+                        <input type="date" id="pu-date" required 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Perusahaan Pengirim *</label>
+                        <input type="text" id="pu-sender" required placeholder="Contoh: PT Logistik Utama" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Perusahaan Tujuan (Penerima) *</label>
+                        <input type="text" id="pu-receiver-company" required placeholder="Contoh: PT Mitra Industri Jaya" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Driver / Kurir Pick Up *</label>
+                    <input type="text" id="pu-driver" required placeholder="Contoh: Budi Santoso (B 9123 XYZ)" 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Rincian / Nama Barang & Jumlah *</label>
+                    <input type="text" id="pu-items" required placeholder="Contoh: 15 Karton Komponen Elektronik (450 Kg)" 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Kondisi Saat Pick Up</label>
+                    <textarea id="pu-notes" rows="2" placeholder="Contoh: Kemasan tersegel rapi, palet kayu utuh, siap kirim." 
+                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"></textarea>
+                </div>
+
+                <!-- Upload Foto Pick Up -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-semibold text-slate-700">Foto Bukti Saat Pick Up (Bisa Banyak Foto) *</label>
+                        <span id="pu-compress-badge" class="hidden text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                            <i class="fa-solid fa-bolt mr-1"></i>Kompresi Aktif
+                        </span>
+                    </div>
+
+                    <!-- Hidden Inputs untuk Kamera & Galeri -->
+                    <input type="file" id="pu-camera-input" accept="image/*" capture="environment" multiple class="hidden" onchange="handleMultipleImages(this, 'pickup')">
+                    <input type="file" id="pu-gallery-input" accept="image/*" multiple class="hidden" onchange="handleMultipleImages(this, 'pickup')">
+
+                    <!-- Tombol Pilihan Kamera atau Galeri -->
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <button type="button" onclick="document.getElementById('pu-camera-input').click()" 
+                            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-dashed border-brand-300 bg-brand-50/50 hover:bg-brand-100/70 text-brand-700 font-semibold text-xs transition active:scale-95">
+                            <i class="fa-solid fa-camera text-base"></i>
+                            <span>Ambil Kamera</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('pu-gallery-input').click()" 
+                            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition active:scale-95">
+                            <i class="fa-solid fa-images text-base"></i>
+                            <span>Pilih dari Galeri</span>
+                        </button>
+                    </div>
+
+                    <!-- Info & Preview Grid Multi-Foto -->
+                    <div id="pu-preview-wrapper" class="hidden bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 mb-2">
+                            <span id="pu-photo-count" class="font-semibold text-slate-700">0 Foto dipilih</span>
+                            <span id="pu-size-saved" class="text-emerald-600 font-medium"></span>
+                        </div>
+                        <div id="pu-preview-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('modal-pickup')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-md shadow-brand-600/20 transition flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i> Simpan Data Pick Up
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: KONFIRMASI DITERIMA (POD - PROOF OF DELIVERY)                -->
+    <!-- ===================================================================== -->
+    <div id="modal-receive" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-100 overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <i class="fa-solid fa-box-check fa-solid fa-clipboard-check"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Konfirmasi Barang Diterima Baik</h2>
+                        <p id="rec-subtitle" class="text-xs text-emerald-700 font-medium">No. SJ: -</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-receive')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="form-receive" onsubmit="handleReceiveSubmit(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="rec-id">
+                
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Tujuan Perusahaan:</span>
+                        <span id="rec-info-company" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Muatan Barang:</span>
+                        <span id="rec-info-items" class="font-semibold text-slate-800">-</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penerima (PIC) *</label>
+                        <input type="text" id="rec-pic-name" required placeholder="Contoh: Hendra Wijaya" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan / Divisi Penerima *</label>
+                        <input type="text" id="rec-pic-role" required placeholder="Contoh: Kepala Gudang / QC" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Status Kondisi Barang Diterima *</label>
+                    <select id="rec-condition" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                        <option value="Diterima Lengkap & Baik (Segel Utuh)">✅ Diterima Lengkap & Baik (Segel Utuh)</option>
+                        <option value="Diterima Baik dengan Catatan Minor">⚠️ Diterima Baik dengan Catatan Minor</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Penerimaan</label>
+                    <textarea id="rec-notes" rows="2" placeholder="Contoh: Barang sudah dicek fisik sesuai surat jalan, diterima dalam kondisi baik." 
+                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></textarea>
+                </div>
+
+                <!-- Upload Foto Sesudah Diterima -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-semibold text-slate-700">Foto Bukti Sesudah Diterima (Bisa Banyak Foto) *</label>
+                        <span id="rec-compress-badge" class="hidden text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                            <i class="fa-solid fa-bolt mr-1"></i>Kompresi Aktif
+                        </span>
+                    </div>
+
+                    <!-- Hidden Inputs untuk Kamera & Galeri -->
+                    <input type="file" id="rec-camera-input" accept="image/*" capture="environment" multiple class="hidden" onchange="handleMultipleImages(this, 'receive')">
+                    <input type="file" id="rec-gallery-input" accept="image/*" multiple class="hidden" onchange="handleMultipleImages(this, 'receive')">
+
+                    <!-- Tombol Pilihan Kamera atau Galeri -->
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <button type="button" onclick="document.getElementById('rec-camera-input').click()" 
+                            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-700 font-semibold text-xs transition active:scale-95">
+                            <i class="fa-solid fa-camera text-base"></i>
+                            <span>Ambil Kamera</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('rec-gallery-input').click()" 
+                            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition active:scale-95">
+                            <i class="fa-solid fa-images text-base"></i>
+                            <span>Pilih dari Galeri</span>
+                        </button>
+                    </div>
+
+                    <!-- Info & Preview Grid Multi-Foto -->
+                    <div id="rec-preview-wrapper" class="hidden bg-emerald-50/40 p-3 rounded-2xl border border-emerald-200/80">
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 mb-2">
+                            <span id="rec-photo-count" class="font-semibold text-slate-700">0 Foto dipilih</span>
+                            <span id="rec-size-saved" class="text-emerald-600 font-medium"></span>
+                        </div>
+                        <div id="rec-preview-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('modal-receive')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i> Selesaikan & Simpan POD
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: DETAIL HISTORIS & PERBANDINGAN FOTO                          -->
+    <!-- ===================================================================== -->
+    <div id="modal-detail" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-100 overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="det-sj" class="text-base font-bold text-slate-900">SJ-000</span>
+                        <span id="det-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold">Status</span>
+                    </div>
+                    <p id="det-route" class="text-xs text-slate-500 mt-0.5">Pengirim &rarr; Penerima</p>
+                </div>
+                <button onclick="closeModal('modal-detail')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 max-h-[82vh] overflow-y-auto space-y-6">
+                <!-- Info Barang -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Deskripsi Muatan Barang</p>
+                    <p id="det-items" class="text-sm font-semibold text-slate-800">-</p>
+                </div>
+
+                <!-- Timeline & Perbandingan Foto Side-by-Side -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- TAHAP 1: PICK UP -->
+                    <div class="border border-amber-200 bg-amber-50/20 rounded-2xl p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg">
+                                <i class="fa-solid fa-box"></i> 1. Sebelum Dikirim (Pick Up)
+                            </span>
+                            <span id="det-pu-photo-badge" class="text-[11px] font-semibold text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded-md">1 Foto</span>
+                        </div>
+                        
+                        <div id="det-pu-gallery" class="grid grid-cols-2 gap-2 mb-3">
+                            <!-- Foto-foto pick up dirender di sini -->
+                        </div>
+
+                        <div class="space-y-2 text-xs flex-1">
+                            <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                <span class="text-slate-500">Waktu Pick Up:</span>
+                                <span id="det-pu-time" class="font-semibold text-slate-800">-</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                <span class="text-slate-500">Driver / Armada:</span>
+                                <span id="det-pu-driver" class="font-semibold text-slate-800">-</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block mb-0.5">Catatan Awal:</span>
+                                <p id="det-pu-notes" class="text-slate-700 bg-white p-2 rounded-lg border border-slate-200/60 italic">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAHAP 2: DITERIMA -->
+                    <div id="det-rec-card" class="border border-emerald-200 bg-emerald-50/20 rounded-2xl p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">
+                                <i class="fa-solid fa-check-double"></i> 2. Sesudah Diterima (POD)
+                            </span>
+                            <span id="det-rec-photo-badge" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md">1 Foto</span>
+                        </div>
+
+                        <!-- Konten jika sudah diterima -->
+                        <div id="det-rec-content" class="flex-1 flex flex-col">
+                            <div id="det-rec-gallery" class="grid grid-cols-2 gap-2 mb-3">
+                                <!-- Foto-foto diterima dirender di sini -->
+                            </div>
+
+                            <div class="space-y-2 text-xs flex-1">
+                                <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                    <span class="text-slate-500">Waktu Diterima:</span>
+                                    <span id="det-rec-time" class="font-semibold text-emerald-700">-</span>
+                                </div>
+                                <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                    <span class="text-slate-500">Diterima Oleh (PIC):</span>
+                                    <span id="det-rec-pic" class="font-semibold text-slate-800">-</span>
+                                </div>
+                                <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                                    <span class="text-slate-500">Status Fisik:</span>
+                                    <span id="det-rec-cond" class="font-semibold text-emerald-700">-</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block mb-0.5">Catatan Penerima:</span>
+                                    <p id="det-rec-notes" class="text-slate-700 bg-white p-2 rounded-lg border border-slate-200/60 italic">-</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Konten jika BELUM diterima -->
+                        <div id="det-rec-pending" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-200 rounded-xl bg-white/60">
+                            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-3 text-lg">
+                                <i class="fa-solid fa-hourglass-half"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-800">Menunggu Konfirmasi Penerima</p>
+                            <p class="text-xs text-slate-500 mt-1 mb-4">Barang sedang dalam proses pengiriman menuju lokasi penerima.</p>
+                            <button id="det-btn-confirm" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-camera"></i> Upload Bukti Diterima Sekarang
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Footer Modal Detail -->
+                <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <button id="det-btn-delete" class="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> Hapus Riwayat Ini
+                    </button>
+                    <button onclick="closeModal('modal-detail')" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-xl text-xs font-semibold transition">
+                        Tutup Detail
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: LIGHTBOX ZOOM FOTO ASLI                                      -->
+    <!-- ===================================================================== -->
+    <div id="modal-lightbox" onclick="closeModal('modal-lightbox')" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-4xl flex justify-between items-center text-white mb-3">
+            <span id="lightbox-caption" class="text-xs sm:text-sm font-medium bg-white/10 px-3 py-1.5 rounded-lg">Preview Foto</span>
+            <button onclick="closeModal('modal-lightbox')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <img id="lightbox-img" src="" alt="Zoom Foto" onclick="event.stopPropagation()" class="max-h-[80vh] max-w-full rounded-xl object-contain shadow-2xl">
+    </div>
+
+    <script>
+        // =========================================================================
+        // KONFIGURASI BACKEND GOOGLE APPS SCRIPT (TEMPEL URL WEB APP DI SINI)
+        // =========================================================================
+        // Contoh: 'https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxx/exec'
+        const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxKv9LjUBsGH75RVLgrWmYr_SxYB-GHwX5aQMkHFXgNl2qjb5oLx0J1-1PuvwLD6UZ5NQ/exec';
+
+        // =========================================================================
+        // STATE & INITIAL DEMO DATA
+        // =========================================================================
+        const STORAGE_KEY = 'pantau_b2b_shipments_v3';
+        let currentFilter = 'ALL';
+        // Menyimpan array objek foto: { dataUrl, originalSize, compressedSize }
+        let tempPickupPhotos = [];
+        let tempReceivePhotos = [];
+        let shipments = [];
+        const googleSheetUrl = GOOGLE_SHEET_WEBAPP_URL.trim();
+
+        // Helper tanggal relatif (offset hari dari hari ini)
+        function getRelativeISODate(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
         }
-      });
-      renderDashboard();
-    }
 
-    function handleSearch(val) {
-      searchQuery = val;
-      renderDashboard();
-    }
+        function formatDisplayDate(isoDate) {
+            if (!isoDate) return '-';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            const day = parts[2];
+            const monthName = months[parseInt(parts[1], 10) - 1] || parts[1];
+            const year = parts[0];
+            return `${day} ${monthName} ${year}`;
+        }
 
-    function markAsDelivered(id) {
-      const target = shipments.find(s => s.id === id);
-      if (!target) return;
-      const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      target.status = "DELIVERED";
-      target.progress = 100;
-      target.eta = `Tiba Hari Ini, ${nowStr} WIB`;
-      target.timeline.unshift({
-        time: `Hari Ini, ${nowStr} WIB`,
-        loc: target.destination,
-        desc: "e-POD dikonfirmasi selesai oleh operator pusat",
-        done: true
-      });
-      renderDashboard();
-      showToast(`Pengiriman ${id} ditandai Terkirim (POD).`, "success");
-      syncWithGoogleSheets();
-    }
+        function createDemoPlaceholder(title, subtitle, bgColor, textColor) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+                <rect width="800" height="500" fill="${bgColor}"/>
+                <rect x="40" y="40" width="720" height="420" rx="24" fill="none" stroke="${textColor}" stroke-width="4" stroke-dasharray="12 8" opacity="0.4"/>
+                <text x="400" y="230" font-family="sans-serif" font-size="28" font-weight="bold" fill="${textColor}" text-anchor="middle">${title}</text>
+                <text x="400" y="275" font-family="sans-serif" font-size="18" fill="${textColor}" opacity="0.85" text-anchor="middle">${subtitle}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
 
-    function copyTrackingId(id) {
-      const tempInput = document.createElement("textarea");
-      tempInput.value = id;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand("copy");
-      document.body.removeChild(tempInput);
-      showToast(`Nomor resi ${id} disalin.`, "info");
-    }
+        function saveShipments() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(shipments));
+            } catch (e) {
+                console.warn('Penyimpanan lokal penuh:', e);
+            }
+        }
 
-    // Modal Buat Pengiriman Baru
-    function openNewShipmentModal() {
-      const modal = document.getElementById("new-shipment-modal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      lucide.createIcons();
-    }
+        const defaultDemoData = [
+            {
+                id: 'B2B-1001',
+                sjNumber: 'SJ-B2B/2026/12/001',
+                createdDate: getRelativeISODate(-2),
+                sender: 'PT Logistik Nusantara',
+                receiverCompany: 'PT Manufaktur Presisi Indonesia',
+                items: '24 Palet Bahan Baku Kemasan & Label Industri',
+                status: 'DELIVERED',
+                pickup: {
+                    timestamp: `${formatDisplayDate(getRelativeISODate(-2))}, 08:30 WIB`,
+                    driver: 'Agus Setiawan (B 9482 KLA)',
+                    notes: 'Semua palet terbungkus wrapping plastik tebal, segel aman sebelum berangkat.',
+                    photos: [
+                        createDemoPlaceholder('FOTO PICK UP #1 - MUATAN PALET', 'Kondisi awal tersegel rapi di gudang pengirim', '#fef3c7', '#b45309'),
+                        createDemoPlaceholder('FOTO PICK UP #2 - SEGEL ARMADA', 'Pintu box terkunci segel keamanan', '#fef3c7', '#b45309')
+                    ]
+                },
+                delivery: {
+                    timestamp: `${formatDisplayDate(getRelativeISODate(-1))}, 14:20 WIB`,
+                    picName: 'Rina Kusuma',
+                    picRole: 'Supervisor Gudang Penerima',
+                    condition: 'Diterima Lengkap & Baik (Segel Utuh)',
+                    notes: 'Barang diterima lengkap 24 palet tanpa cacat, sudah masuk area QC.',
+                    photos: [
+                        createDemoPlaceholder('FOTO DITERIMA #1 - BONGKAR MUAT', 'Barang tiba & dicek oleh tim gudang penerima', '#d1fae5', '#047857'),
+                        createDemoPlaceholder('FOTO DITERIMA #2 - SURAT JALAN TTD', 'Dokumen POD telah ditandatangani & distempel', '#d1fae5', '#047857')
+                    ]
+                }
+            },
+            {
+                id: 'B2B-1002',
+                sjNumber: 'SJ-B2B/2026/12/002',
+                createdDate: getRelativeISODate(0),
+                sender: 'CV Mitra Elektronika',
+                receiverCompany: 'PT Retail Modern Tbk',
+                items: '40 Box Server Rack & UPS Backup',
+                status: 'PICKED_UP',
+                pickup: {
+                    timestamp: `${formatDisplayDate(getRelativeISODate(0))}, 10:15 WIB`,
+                    driver: 'Dedi Kurniawan (B 9012 UYT)',
+                    notes: 'Stiker fragile terpasang di seluruh sisi box, dalam perjalanan menuju warehouse tujuan.',
+                    photos: [
+                        createDemoPlaceholder('FOTO PICK UP - BOX FRAGILE', 'Dalam perjalanan menuju lokasi penerima', '#fffbeb', '#d97706')
+                    ]
+                },
+                delivery: null
+            }
+        ];
 
-    function closeNewShipmentModal() {
-      const modal = document.getElementById("new-shipment-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
+        function initApp() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    shipments = JSON.parse(saved);
+                } catch (e) {
+                    shipments = [...defaultDemoData];
+                }
+            } else {
+                shipments = [...defaultDemoData];
+                saveShipments();
+            }
 
-    function handleCreateShipment(e) {
-      e.preventDefault();
-      const client = document.getElementById("input-client").value.trim();
-      const fleet = document.getElementById("input-fleet").value;
-      const origin = document.getElementById("input-origin").value.trim();
-      const destination = document.getElementById("input-destination").value.trim();
-      const cargo = document.getElementById("input-cargo").value.trim();
-      const eta = document.getElementById("input-eta").value.trim();
+            const puDateInput = document.getElementById('pu-date');
+            if (puDateInput) puDateInput.value = getRelativeISODate(0);
 
-      const randomNum = Math.floor(10000 + Math.random() * 90000);
-      const newId = `B2B-${randomNum}-ID`;
-      const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+            renderShipments();
 
-      const newShipment = {
-        id: newId,
-        client,
-        origin,
-        destination,
-        fleet,
-        driver: "Armada Terjadwal (B 9021 XTR)",
-        cargo,
-        status: "IN_TRANSIT",
-        progress: 15,
-        eta,
-        temp: "26°C (Normal)",
-        timeline: [
-          {
-            time: `Hari Ini, ${nowStr} WIB`,
-            loc: origin,
-            desc: "Manifest dibuat & armada mulai bergerak dari hub asal",
-            done: true
-          }
-        ]
-      };
+            // Jika sudah terhubung ke Google Sheet, tarik data terbaru otomatis
+            if (googleSheetUrl) {
+                syncFromGoogleSheet(false);
+            }
+        }
 
-      shipments.unshift(newShipment);
-      selectedShipmentId = newId;
-      document.getElementById("new-shipment-form").reset();
-      closeNewShipmentModal();
-      renderDashboard();
-      showToast(`Manifest baru ${newId} berhasil dibuat.`, "success");
-      syncWithGoogleSheets();
-    }
+        async function syncFromGoogleSheet(notify = true) {
+            if (!googleSheetUrl) {
+                renderShipments();
+                if (notify) showToast('Tampilan data lokal diperbarui.', 'info');
+                return;
+            }
 
-    // Dark Mode Toggle
-    function toggleTheme() {
-      document.documentElement.classList.toggle("dark");
-    }
+            const syncIcon = document.getElementById('sync-icon');
+            if (syncIcon) syncIcon.classList.add('fa-spin');
+            if (notify) showToast('Menarik data terbaru dari Google Sheet...', 'info');
 
-    // Custom Toast Notification
-    function showToast(message, type = "info") {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
+            try {
+                const res = await fetch(googleSheetUrl);
+                const json = await res.json();
+                if (json.status === 'success' && Array.isArray(json.data)) {
+                    shipments = json.data;
+                    saveShipments();
+                    renderShipments();
+                    if (notify) showToast(`Berhasil sinkronisasi ${shipments.length} data dari Google Sheet!`, 'success');
+                } else {
+                    throw new Error(json.message || 'Respon tidak valid');
+                }
+            } catch (err) {
+                if (notify) showToast('Gagal terhubung ke Google Sheet. Pastikan akses Web App diset ke "Anyone".', 'error');
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('fa-spin');
+            }
+        }
 
-      const styles = {
-        success: "bg-emerald-600 text-white",
-        warning: "bg-amber-600 text-white",
-        error: "bg-rose-600 text-white",
-        info: "bg-slate-800 text-white dark:bg-slate-700"
-      };
+        async function postToGoogleSheet(payload) {
+            if (!googleSheetUrl) return null;
+            try {
+                const res = await fetch(googleSheetUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return await res.json();
+            } catch (err) {
+                console.error('Google Sheet Sync Error:', err);
+                return { status: 'error', message: err.message };
+            }
+        }
 
-      toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
-      toast.innerHTML = `<span>${message}</span>`;
+        // =========================================================================
+        // IMAGE COMPRESSION ENGINE (MEMPERTAHANKAN RASIO ASLI TANPA CROP)
+        // =========================================================================
+        function compressImageFile(file, maxDimension = 1280, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
 
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 300);
-      }, 3500);
-    }
-  </script>
+                        // Skalakan proporsional sesuai orientasi foto asli (landscape / portrait)
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const compressedBytes = Math.round((compressedDataUrl.length * 3) / 4);
+
+                        resolve({
+                            dataUrl: compressedDataUrl,
+                            originalSize: file.size,
+                            compressedSize: compressedBytes
+                        });
+                    };
+                    img.onerror = () => reject(new Error('Gagal memproses gambar'));
+                    img.src = event.target.result;
+                };
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return '0 KB';
+            const kb = bytes / 1024;
+            if (kb < 1024) return `${kb.toFixed(0)} KB`;
+            return `${(kb / 1024).toFixed(2)} MB`;
+        }
+
+        async function handleMultipleImages(inputEl, stage) {
+            const files = Array.from(inputEl.files || []);
+            if (files.length === 0) return;
+
+            showToast(`Mengompresi ${files.length} foto...`, 'info');
+
+            try {
+                const compressedResults = await Promise.all(
+                    files.map(file => compressImageFile(file, 1280, 0.72))
+                );
+
+                if (stage === 'pickup') {
+                    tempPickupPhotos.push(...compressedResults);
+                } else {
+                    tempReceivePhotos.push(...compressedResults);
+                }
+
+                renderPhotoPreviews(stage);
+                showToast(`${compressedResults.length} foto berhasil ditambahkan & dikompresi`, 'success');
+            } catch (err) {
+                showToast('Terjadi kesalahan saat memproses foto.', 'error');
+            } finally {
+                inputEl.value = '';
+            }
+        }
+
+        function removeTempPhoto(stage, index) {
+            if (stage === 'pickup') {
+                tempPickupPhotos.splice(index, 1);
+            } else {
+                tempReceivePhotos.splice(index, 1);
+            }
+            renderPhotoPreviews(stage);
+        }
+
+        function renderPhotoPreviews(stage) {
+            const isPickup = stage === 'pickup';
+            const list = isPickup ? tempPickupPhotos : tempReceivePhotos;
+            const wrapper = document.getElementById(isPickup ? 'pu-preview-wrapper' : 'rec-preview-wrapper');
+            const grid = document.getElementById(isPickup ? 'pu-preview-grid' : 'rec-preview-grid');
+            const countEl = document.getElementById(isPickup ? 'pu-photo-count' : 'rec-photo-count');
+            const savedEl = document.getElementById(isPickup ? 'pu-size-saved' : 'rec-size-saved');
+            const badgeEl = document.getElementById(isPickup ? 'pu-compress-badge' : 'rec-compress-badge');
+
+            if (list.length === 0) {
+                wrapper.classList.add('hidden');
+                badgeEl.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            badgeEl.classList.remove('hidden');
+
+            const totalOrig = list.reduce((acc, item) => acc + item.originalSize, 0);
+            const totalComp = list.reduce((acc, item) => acc + item.compressedSize, 0);
+            const savedPercent = totalOrig > 0 ? Math.max(0, Math.round((1 - totalComp / totalOrig) * 100)) : 0;
+
+            countEl.textContent = `${list.length} Foto siap diupload`;
+            savedEl.textContent = `Hemat ${savedPercent}% (${formatBytes(totalOrig)} → ${formatBytes(totalComp)})`;
+
+            grid.innerHTML = list.map((photo, idx) => `
+                <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white group shadow-2xs">
+                    <img src="${photo.dataUrl}" alt="Preview ${idx + 1}" onclick="openLightbox('${photo.dataUrl}', 'Preview Foto #${idx + 1} (${formatBytes(photo.compressedSize)})')" class="w-full h-full object-cover cursor-zoom-in">
+                    <button type="button" onclick="removeTempPhoto('${stage}', ${idx})" title="Hapus foto ini"
+                        class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-700 text-white text-xs flex items-center justify-center shadow">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <span class="absolute bottom-1 left-1 bg-black/65 text-white text-[9px] px-1.5 py-0.5 rounded">
+                        ${formatBytes(photo.compressedSize)}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // FORM SUBMISSIONS & CRUD OPERATIONS
+        // =========================================================================
+        async function handlePickupSubmit(e) {
+            e.preventDefault();
+
+            if (tempPickupPhotos.length === 0) {
+                showToast('Harap ambil atau pilih minimal 1 foto bukti saat Pick Up!', 'error');
+                return;
+            }
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const origBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
+
+            const sjNumber = document.getElementById('pu-sj').value.trim();
+            const createdDate = document.getElementById('pu-date').value || getRelativeISODate(0);
+            const sender = document.getElementById('pu-sender').value.trim();
+            const receiverCompany = document.getElementById('pu-receiver-company').value.trim();
+            const driver = document.getElementById('pu-driver').value.trim();
+            const items = document.getElementById('pu-items').value.trim();
+            const notes = document.getElementById('pu-notes').value.trim() || 'Kondisi baik & lengkap saat pick up.';
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+
+            const newShipment = {
+                id: 'B2B-' + Date.now(),
+                sjNumber,
+                createdDate,
+                sender,
+                receiverCompany,
+                items,
+                status: 'PICKED_UP',
+                pickup: {
+                    timestamp: `${formatDisplayDate(createdDate)}, ${timeStr}`,
+                    driver,
+                    notes,
+                    photos: tempPickupPhotos.map(p => p.dataUrl)
+                },
+                delivery: null
+            };
+
+            if (googleSheetUrl) {
+                showToast('Mengunggah foto ke Google Drive & menyimpan ke Sheet...', 'info');
+                const cloudRes = await postToGoogleSheet({ action: 'CREATE_PICKUP', data: newShipment });
+                if (cloudRes && cloudRes.status === 'success' && cloudRes.data) {
+                    newShipment.pickup.photos = cloudRes.data.pickup.photos;
+                    showToast(`Data Pick Up ${sjNumber} tersimpan ke Google Sheet!`, 'success');
+                } else {
+                    showToast('Tersimpan lokal (gagal sinkron ke Google Sheet).', 'error');
+                }
+            } else {
+                showToast(`Data Pick Up ${sjNumber} berhasil disimpan!`, 'success');
+            }
+
+            shipments.unshift(newShipment);
+            saveShipments();
+            renderShipments();
+            resetPickupForm();
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnHtml;
+            closeModal('modal-pickup');
+        }
+
+        function openReceiveModal(id) {
+            const item = shipments.find(s => s.id === id);
+            if (!item) return;
+
+            document.getElementById('form-receive').reset();
+            tempReceivePhotos = [];
+            renderPhotoPreviews('receive');
+
+            document.getElementById('rec-id').value = item.id;
+            document.getElementById('rec-subtitle').textContent = `No. SJ: ${item.sjNumber}`;
+            document.getElementById('rec-info-company').textContent = item.receiverCompany;
+            document.getElementById('rec-info-items').textContent = item.items;
+
+            closeModal('modal-detail');
+            openModal('modal-receive');
+        }
+
+        async function handleReceiveSubmit(e) {
+            e.preventDefault();
+
+            if (tempReceivePhotos.length === 0) {
+                showToast('Harap upload minimal 1 foto bukti barang sudah diterima!', 'error');
+                return;
+            }
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const origBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan POD...`;
+
+            const id = document.getElementById('rec-id').value;
+            const index = shipments.findIndex(s => s.id === id);
+            if (index === -1) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = origBtnHtml;
+                return;
+            }
+
+            const picName = document.getElementById('rec-pic-name').value.trim();
+            const picRole = document.getElementById('rec-pic-role').value.trim();
+            const condition = document.getElementById('rec-condition').value;
+            const notes = document.getElementById('rec-notes').value.trim() || 'Barang diterima dengan baik sesuai dokumen.';
+
+            const now = new Date();
+            const todayIso = getRelativeISODate(0);
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+
+            const deliveryData = {
+                timestamp: `${formatDisplayDate(todayIso)}, ${timeStr}`,
+                picName,
+                picRole,
+                condition,
+                notes,
+                photos: tempReceivePhotos.map(p => p.dataUrl)
+            };
+
+            if (googleSheetUrl) {
+                showToast('Mengunggah bukti foto POD ke Google Drive & Sheet...', 'info');
+                const cloudRes = await postToGoogleSheet({
+                    action: 'CONFIRM_DELIVERY',
+                    id: id,
+                    delivery: deliveryData
+                });
+                if (cloudRes && cloudRes.status === 'success' && cloudRes.delivery) {
+                    deliveryData.photos = cloudRes.delivery.photos;
+                    showToast(`Konfirmasi penerimaan ${shipments[index].sjNumber} tersimpan ke Google Sheet!`, 'success');
+                } else {
+                    showToast('Tersimpan lokal (gagal sinkron ke Google Sheet).', 'error');
+                }
+            } else {
+                showToast(`Konfirmasi penerimaan ${shipments[index].sjNumber} berhasil disimpan!`, 'success');
+            }
+
+            shipments[index].status = 'DELIVERED';
+            shipments[index].delivery = deliveryData;
+
+            saveShipments();
+            renderShipments();
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnHtml;
+            closeModal('modal-receive');
+        }
+
+        async function deleteShipment(id) {
+            const index = shipments.findIndex(s => s.id === id);
+            if (index === -1) return;
+            const deletedSj = shipments[index].sjNumber;
+
+            if (googleSheetUrl) {
+                showToast(`Menghapus ${deletedSj} dari Google Sheet...`, 'info');
+                await postToGoogleSheet({ action: 'DELETE_SHIPMENT', id: id });
+            }
+
+            shipments.splice(index, 1);
+            saveShipments();
+            renderShipments();
+            closeModal('modal-detail');
+            showToast(`Riwayat ${deletedSj} telah dihapus.`, 'info');
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            const activeTab = document.getElementById('tab-' + filter);
+            activeTab.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+            activeTab.classList.remove('text-slate-600');
+            renderShipments();
+        }
+
+        let appliedDateStart = '';
+        let appliedDateEnd = '';
+
+        function handleDateKeydown(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyDateFilter();
+            }
+        }
+
+        function applyDateFilter(e) {
+            if (e) e.preventDefault();
+            appliedDateStart = document.getElementById('date-start').value;
+            appliedDateEnd = document.getElementById('date-end').value;
+
+            const btnAll = document.getElementById('btn-all-dates');
+            if (appliedDateStart || appliedDateEnd) {
+                btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200/70';
+                showToast('Menampilkan historis sesuai tanggal dipilih', 'info');
+            } else {
+                btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-brand-600 text-white shadow-xs';
+            }
+            renderShipments();
+        }
+
+        function clearDateFilter() {
+            document.getElementById('date-start').value = '';
+            document.getElementById('date-end').value = '';
+            appliedDateStart = '';
+            appliedDateEnd = '';
+            const btnAll = document.getElementById('btn-all-dates');
+            btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-brand-600 text-white shadow-xs';
+            renderShipments();
+        }
+
+        function matchesDateFilter(item) {
+            if (!appliedDateStart && !appliedDateEnd) return true;
+
+            const itemDateStr = item.createdDate || getRelativeISODate(0);
+            const itemDate = new Date(itemDateStr + 'T00:00:00');
+
+            if (appliedDateStart && itemDate < new Date(appliedDateStart + 'T00:00:00')) return false;
+            if (appliedDateEnd && itemDate > new Date(appliedDateEnd + 'T23:59:59')) return false;
+            return true;
+        }
+
+        // Helper kompatibilitas jika ada data lama berbentuk single photo string
+        function getPhotosArray(stageObj) {
+            if (!stageObj) return [];
+            if (Array.isArray(stageObj.photos)) return stageObj.photos;
+            if (stageObj.photo) return [stageObj.photo];
+            return [];
+        }
+
+        function renderShipments() {
+            const searchQuery = document.getElementById('search-input').value.toLowerCase();
+            const grid = document.getElementById('shipments-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            // Filter berdasarkan periode tanggal terlebih dahulu agar kartu ringkasan ikut akurat sesuai periode
+            const dateFilteredShipments = shipments.filter(item => matchesDateFilter(item));
+
+            const total = dateFilteredShipments.length;
+            const transit = dateFilteredShipments.filter(s => s.status === 'PICKED_UP').length;
+            const delivered = dateFilteredShipments.filter(s => s.status === 'DELIVERED').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-transit').textContent = transit;
+            document.getElementById('stat-delivered').textContent = delivered;
+
+            const filtered = dateFilteredShipments.filter(item => {
+                const matchesFilter = currentFilter === 'ALL' || item.status === currentFilter;
+                const matchesSearch = 
+                    item.sjNumber.toLowerCase().includes(searchQuery) ||
+                    item.sender.toLowerCase().includes(searchQuery) ||
+                    item.receiverCompany.toLowerCase().includes(searchQuery) ||
+                    item.items.toLowerCase().includes(searchQuery);
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                const isDelivered = item.status === 'DELIVERED';
+                const puPhotos = getPhotosArray(item.pickup);
+                const recPhotos = getPhotosArray(item.delivery);
+
+                const statusBadge = isDelivered
+                    ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-circle-check"></i> Diterima Baik</span>`
+                    : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700"><i class="fa-solid fa-truck-fast"></i> Pick Up / Dikirim</span>`;
+
+                return `
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+                    <!-- Card Header -->
+                    <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-md">${escapeHtml(item.sjNumber)}</span>
+                                <span class="text-xs text-slate-400">&bull; ${escapeHtml(item.pickup.timestamp)}</span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900 mt-1.5 flex items-center gap-2 flex-wrap">
+                                <span>${escapeHtml(item.sender)}</span>
+                                <i class="fa-solid fa-arrow-right text-slate-400 text-xs"></i>
+                                <span class="text-brand-700">${escapeHtml(item.receiverCompany)}</span>
+                            </h3>
+                        </div>
+                        ${statusBadge}
+                    </div>
+
+                    <!-- Card Body: Items & Photo Comparison -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-100 text-xs text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-cubes text-slate-400"></i>
+                            <span class="font-medium truncate">${escapeHtml(item.items)}</span>
+                        </div>
+
+                        <!-- Dual Photo Thumbnails (Sebelum vs Sesudah dengan Indikator Jumlah Foto) -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Foto Pick Up -->
+                            <div onclick="openDetailModal('${item.id}')" class="cursor-pointer group">
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Pick Up
+                                    </p>
+                                    <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                                        <i class="fa-solid fa-images mr-0.5"></i> ${puPhotos.length} Foto
+                                    </span>
+                                </div>
+                                <div class="aspect-video rounded-xl overflow-hidden bg-slate-100 border border-slate-200 relative">
+                                    <img src="${puPhotos[0] || ''}" alt="Pick Up" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                    ${puPhotos.length > 1 ? `
+                                        <div class="absolute top-1.5 right-1.5 bg-black/70 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+                                            +${puPhotos.length - 1} foto
+                                        </div>
+                                    ` : ''}
+                                    <div class="absolute bottom-1.5 left-1.5 bg-black/60 backdrop-blur-xs text-white text-[10px] px-2 py-0.5 rounded">
+                                        Sebelum Kirim
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Foto Diterima -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+                                        <span class="w-2 h-2 rounded-full ${isDelivered ? 'bg-emerald-500' : 'bg-slate-300'}"></span> Diterima
+                                    </p>
+                                    ${isDelivered ? `
+                                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                                            <i class="fa-solid fa-images mr-0.5"></i> ${recPhotos.length} Foto
+                                        </span>
+                                    ` : ''}
+                                </div>
+                                ${isDelivered ? `
+                                    <div onclick="openDetailModal('${item.id}')" class="aspect-video rounded-xl overflow-hidden bg-slate-100 border border-emerald-200 relative cursor-pointer group">
+                                        <img src="${recPhotos[0] || ''}" alt="Diterima" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                        ${recPhotos.length > 1 ? `
+                                            <div class="absolute top-1.5 right-1.5 bg-emerald-950/75 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+                                                +${recPhotos.length - 1} foto
+                                            </div>
+                                        ` : ''}
+                                        <div class="absolute bottom-1.5 left-1.5 bg-emerald-900/75 backdrop-blur-xs text-white text-[10px] px-2 py-0.5 rounded">
+                                            PIC: ${escapeHtml(item.delivery.picName)}
+                                        </div>
+                                    </div>
+                                ` : `
+                                    <div onclick="openReceiveModal('${item.id}')" class="aspect-video rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/50 flex flex-col items-center justify-center p-2 text-center cursor-pointer transition group">
+                                        <i class="fa-solid fa-camera text-slate-400 group-hover:text-emerald-600 mb-1"></i>
+                                        <span class="text-[11px] font-medium text-slate-500 group-hover:text-emerald-700">Upload Foto Diterima</span>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Actions -->
+                    <div class="px-5 py-3 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <button onclick="openDetailModal('${item.id}')" class="text-xs font-semibold text-slate-600 hover:text-brand-600 py-1.5 px-2.5 rounded-lg hover:bg-white transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i> Lihat Semua Foto & Detail
+                        </button>
+
+                        ${!isDelivered ? `
+                            <button onclick="openReceiveModal('${item.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-check-circle"></i> Konfirmasi Diterima
+                            </button>
+                        ` : `
+                            <span class="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-clock"></i> ${escapeHtml(item.delivery.timestamp)}
+                            </span>
+                        `}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function openDetailModal(id) {
+            const item = shipments.find(s => s.id === id);
+            if (!item) return;
+
+            const isDelivered = item.status === 'DELIVERED';
+            const puPhotos = getPhotosArray(item.pickup);
+            const recPhotos = getPhotosArray(item.delivery);
+
+            document.getElementById('det-sj').textContent = item.sjNumber;
+            document.getElementById('det-route').textContent = `${item.sender} ➔ ${item.receiverCompany}`;
+            document.getElementById('det-items').textContent = item.items;
+
+            const badge = document.getElementById('det-badge');
+            if (isDelivered) {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+                badge.textContent = 'Sudah Diterima Baik';
+            } else {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700';
+                badge.textContent = 'Dalam Pengiriman (Pick Up)';
+            }
+
+            // Fill Pick Up Gallery & Details
+            document.getElementById('det-pu-photo-badge').textContent = `${puPhotos.length} Foto`;
+            const puGallery = document.getElementById('det-pu-gallery');
+            puGallery.className = puPhotos.length === 1 ? 'grid grid-cols-1 gap-2 mb-3' : 'grid grid-cols-2 gap-2 mb-3';
+            puGallery.innerHTML = puPhotos.map((src, idx) => `
+                <div onclick="openLightbox('${src}', 'Foto Pick Up #${idx + 1} - ${escapeHtml(item.sjNumber)}')" 
+                     class="aspect-video bg-slate-100 rounded-xl overflow-hidden border border-slate-200 relative group cursor-zoom-in">
+                    <img src="${src}" alt="Foto Pick Up ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <span class="absolute bottom-1.5 right-1.5 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded opacity-90 group-hover:opacity-100">
+                        <i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i> #${idx + 1}
+                    </span>
+                </div>
+            `).join('');
+
+            document.getElementById('det-pu-time').textContent = item.pickup.timestamp;
+            document.getElementById('det-pu-driver').textContent = item.pickup.driver;
+            document.getElementById('det-pu-notes').textContent = item.pickup.notes;
+
+            // Fill Delivery Gallery & Details
+            const recContent = document.getElementById('det-rec-content');
+            const recPending = document.getElementById('det-rec-pending');
+            const recPhotoBadge = document.getElementById('det-rec-photo-badge');
+
+            if (isDelivered && item.delivery) {
+                recContent.classList.remove('hidden');
+                recPending.classList.add('hidden');
+                recPhotoBadge.classList.remove('hidden');
+                recPhotoBadge.textContent = `${recPhotos.length} Foto`;
+
+                const recGallery = document.getElementById('det-rec-gallery');
+                recGallery.className = recPhotos.length === 1 ? 'grid grid-cols-1 gap-2 mb-3' : 'grid grid-cols-2 gap-2 mb-3';
+                recGallery.innerHTML = recPhotos.map((src, idx) => `
+                    <div onclick="openLightbox('${src}', 'Foto Bukti Diterima #${idx + 1} - ${escapeHtml(item.sjNumber)}')" 
+                         class="aspect-video bg-slate-100 rounded-xl overflow-hidden border border-emerald-200 relative group cursor-zoom-in">
+                        <img src="${src}" alt="Foto Diterima ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute bottom-1.5 right-1.5 bg-emerald-950/75 text-white text-[10px] px-2 py-0.5 rounded opacity-90 group-hover:opacity-100">
+                            <i class="fa-solid fa-magnifying-glass-plus mr-0.5"></i> #${idx + 1}
+                        </span>
+                    </div>
+                `).join('');
+
+                document.getElementById('det-rec-time').textContent = item.delivery.timestamp;
+                document.getElementById('det-rec-pic').textContent = `${item.delivery.picName} (${item.delivery.picRole})`;
+                document.getElementById('det-rec-cond').textContent = item.delivery.condition;
+                document.getElementById('det-rec-notes').textContent = item.delivery.notes;
+            } else {
+                recContent.classList.add('hidden');
+                recPending.classList.remove('hidden');
+                recPhotoBadge.classList.add('hidden');
+                document.getElementById('det-btn-confirm').onclick = () => openReceiveModal(item.id);
+            }
+
+            document.getElementById('det-btn-delete').onclick = () => deleteShipment(item.id);
+            openModal('modal-detail');
+        }
+
+        function openLightbox(src, caption) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption || 'Preview Foto';
+            openModal('modal-lightbox');
+        }
+
+        // =========================================================================
+        // MODAL & UTILITY HELPERS
+        // =========================================================================
+        function openModal(id) {
+            if (id === 'modal-pickup') {
+                const puDateInput = document.getElementById('pu-date');
+                if (puDateInput && !puDateInput.value) {
+                    puDateInput.value = getRelativeISODate(0);
+                }
+            }
+            document.getElementById(id).classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            // Pastikan body tetap terkunci jika masih ada modal lain yang terbuka
+            const anyOpen = ['modal-pickup', 'modal-receive', 'modal-detail', 'modal-lightbox']
+                .some(mId => !document.getElementById(mId).classList.contains('hidden'));
+            if (!anyOpen) {
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        function resetPickupForm() {
+            document.getElementById('form-pickup').reset();
+            const puDateInput = document.getElementById('pu-date');
+            if (puDateInput) puDateInput.value = getRelativeISODate(0);
+            tempPickupPhotos = [];
+            renderPhotoPreviews('pickup');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-slate-800 text-white';
+            let icon = 'fa-circle-info';
+            if (type === 'success') { bgClass = 'bg-emerald-600 text-white'; icon = 'fa-circle-check'; }
+            if (type === 'error') { bgClass = 'bg-rose-600 text-white'; icon = 'fa-circle-exclamation'; }
+
+            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-0 opacity-100 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
 </body>
 </html>
