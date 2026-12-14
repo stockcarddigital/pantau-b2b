@@ -48,6 +48,10 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <button type="button" id="btn-admin-auth" onclick="handleAdminHeaderClick()" title="Login / Status Admin" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:text-brand-600 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i id="admin-auth-icon" class="fa-solid fa-user-lock"></i>
+                    <span id="admin-auth-label" class="hidden sm:inline">Login Admin</span>
+                </button>
                 <button type="button" onclick="syncFromGoogleSheet(true)" title="Sinkronkan Data" class="w-9 h-9 rounded-xl text-slate-500 hover:text-brand-600 hover:bg-slate-100 flex items-center justify-center transition">
                     <i id="sync-icon" class="fa-solid fa-rotate-right text-sm"></i>
                 </button>
@@ -515,10 +519,15 @@
                 </div>
 
                 <!-- Footer Modal Detail -->
-                <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
-                    <button id="det-btn-delete" class="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-trash-can"></i> Hapus Riwayat Ini
-                    </button>
+                <div class="pt-4 border-t border-slate-100 flex justify-between items-center gap-3">
+                    <div>
+                        <button id="det-btn-delete" class="hidden text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i> Hapus Riwayat Ini
+                        </button>
+                        <button id="det-btn-delete-locked" type="button" onclick="openAdminLoginFromDetail()" class="text-xs text-slate-400 hover:text-brand-600 hover:bg-slate-100 px-3 py-2 rounded-lg font-medium transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-lock"></i> Login Admin untuk Hapus
+                        </button>
+                    </div>
                     <button onclick="closeModal('modal-detail')" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-xl text-xs font-semibold transition">
                         Tutup Detail
                     </button>
@@ -540,39 +549,99 @@
         <img id="lightbox-img" src="" alt="Zoom Foto" onclick="event.stopPropagation()" class="max-h-[80vh] max-w-full rounded-xl object-contain shadow-2xl">
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: LOGIN AKUN ADMIN                                             -->
+    <!-- ===================================================================== -->
+    <div id="modal-admin-login" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-100 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-brand-600/30 text-brand-300 flex items-center justify-center border border-brand-500/40">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-bold">Login Akun Admin</h2>
+                        <p class="text-[11px] text-slate-300">Otorisasi khusus penghapusan riwayat</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-admin-login')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAdminLoginSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username Admin</label>
+                    <input type="text" id="admin-username" required autocomplete="username" placeholder="Masukkan username admin"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password Admin</label>
+                    <div class="relative">
+                        <input type="password" id="admin-password" required autocomplete="current-password" placeholder="Masukkan password"
+                            class="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                        <button type="button" onclick="toggleAdminPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                            <i id="admin-eye-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-admin-login')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md shadow-brand-600/20 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket"></i> Masuk Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         // =========================================================================
-        // KONFIGURASI BACKEND GOOGLE APPS SCRIPT (TEMPEL URL WEB APP DI SINI)
+        // KONFIGURASI BACKEND GOOGLE APPS SCRIPT & AKUN ADMIN
         // =========================================================================
         // Contoh: 'https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxx/exec'
-        const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxKv9LjUBsGH75RVLgrWmYr_SxYB-GHwX5aQMkHFXgNl2qjb5oLx0J1-1PuvwLD6UZ5NQ/exec';
+        const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzDnWQmE33JNcx1tt-CVjzbq2bo9H-zg8WkOkaWwPXiFx3j_ViRaWXnOG3etCgK62fXfw/exec';
+
+        // Konfigurasi Kredensial Login Admin (Bisa diubah sesuai kebutuhan perusahaan)
+        const ADMIN_ACCOUNT = {
+            username: 'admin',
+            password: 'admin123',
+            token: 'B2B_ADMIN_AUTHORIZED_2026'
+        };
+        const ADMIN_SESSION_KEY = 'pantau_b2b_admin_logged_in';
+        let isAdminLoggedIn = false;
+        let pendingDetailIdAfterLogin = null;
 
         // =========================================================================
-        // STATE & INITIAL DEMO DATA
+        // STATE & HELPER FUNCTIONS
         // =========================================================================
-        const STORAGE_KEY = 'pantau_b2b_shipments_v3';
+        const STORAGE_KEY = 'pantau_b2b_shipments_v2';
+        let googleSheetUrl = (GOOGLE_SHEET_WEBAPP_URL || '').trim();
+        let shipments = [];
         let currentFilter = 'ALL';
-        // Menyimpan array objek foto: { dataUrl, originalSize, compressedSize }
+        let appliedDateStart = '';
+        let appliedDateEnd = '';
         let tempPickupPhotos = [];
         let tempReceivePhotos = [];
-        let shipments = [];
-        const googleSheetUrl = GOOGLE_SHEET_WEBAPP_URL.trim();
 
-        // Helper tanggal relatif (offset hari dari hari ini)
         function getRelativeISODate(offsetDays = 0) {
             const d = new Date();
             d.setDate(d.getDate() + offsetDays);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
             const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
+            return `${year}-${month}-${day}`;
         }
 
-        function formatDisplayDate(isoDate) {
-            if (!isoDate) return '-';
+        function formatDisplayDate(isoDateStr) {
+            if (!isoDateStr) return '-';
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-            const parts = isoDate.split('-');
-            if (parts.length !== 3) return isoDate;
+            const parts = isoDateStr.split('-');
+            if (parts.length !== 3) return isoDateStr;
             const day = parts[2];
             const monthName = months[parseInt(parts[1], 10) - 1] || parts[1];
             const year = parts[0];
@@ -580,11 +649,11 @@
         }
 
         function createDemoPlaceholder(title, subtitle, bgColor, textColor) {
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-                <rect width="800" height="500" fill="${bgColor}"/>
-                <rect x="40" y="40" width="720" height="420" rx="24" fill="none" stroke="${textColor}" stroke-width="4" stroke-dasharray="12 8" opacity="0.4"/>
-                <text x="400" y="230" font-family="sans-serif" font-size="28" font-weight="bold" fill="${textColor}" text-anchor="middle">${title}</text>
-                <text x="400" y="275" font-family="sans-serif" font-size="18" fill="${textColor}" opacity="0.85" text-anchor="middle">${subtitle}</text>
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+                <rect width="800" height="450" fill="${bgColor}"/>
+                <rect x="24" y="24" width="752" height="402" rx="16" fill="none" stroke="${textColor}" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="8 8"/>
+                <text x="400" y="210" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="${textColor}" text-anchor="middle">${title}</text>
+                <text x="400" y="248" font-family="Arial, sans-serif" font-size="15" fill="${textColor}" fill-opacity="0.85" text-anchor="middle">${subtitle}</text>
             </svg>`;
             return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         }
@@ -593,7 +662,26 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(shipments));
             } catch (e) {
-                console.warn('Penyimpanan lokal penuh:', e);
+                console.warn('Penyimpanan lokal penuh atau dibatasi:', e);
+            }
+        }
+
+        function setFilter(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.className = 'filter-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900 whitespace-nowrap';
+            });
+            const activeTab = document.getElementById(`tab-${status}`);
+            if (activeTab) {
+                activeTab.className = 'filter-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition bg-white text-slate-900 shadow-sm whitespace-nowrap';
+            }
+            renderShipments();
+        }
+
+        function handleDateKeydown(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyDateFilter(e);
             }
         }
 
@@ -601,15 +689,15 @@
             {
                 id: 'B2B-1001',
                 sjNumber: 'SJ-B2B/2026/12/001',
-                createdDate: getRelativeISODate(-2),
+                createdDate: getRelativeISODate(-1),
                 sender: 'PT Logistik Nusantara',
                 receiverCompany: 'PT Manufaktur Presisi Indonesia',
                 items: '24 Palet Bahan Baku Kemasan & Label Industri',
                 status: 'DELIVERED',
                 pickup: {
-                    timestamp: `${formatDisplayDate(getRelativeISODate(-2))}, 08:30 WIB`,
+                    timestamp: `${formatDisplayDate(getRelativeISODate(-1))}, 08:30 WIB`,
                     driver: 'Agus Setiawan (B 9482 KLA)',
-                    notes: 'Semua palet terbungkus wrapping plastik tebal, segel aman sebelum berangkat.',
+                    notes: 'Semua palet ter-wrapping plastik rapat dan tersegel dari gudang utama.',
                     photos: [
                         createDemoPlaceholder('FOTO PICK UP #1 - MUATAN PALET', 'Kondisi awal tersegel rapi di gudang pengirim', '#fef3c7', '#b45309'),
                         createDemoPlaceholder('FOTO PICK UP #2 - SEGEL ARMADA', 'Pintu box terkunci segel keamanan', '#fef3c7', '#b45309')
@@ -648,6 +736,9 @@
         ];
 
         function initApp() {
+            isAdminLoggedIn = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+            updateAdminUI();
+
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
                 try {
@@ -993,41 +1084,108 @@
         }
 
         async function deleteShipment(id) {
+            if (!isAdminLoggedIn) {
+                showToast('Akses ditolak! Silakan login sebagai Admin terlebih dahulu.', 'error');
+                openAdminLoginFromDetail();
+                return;
+            }
+
             const index = shipments.findIndex(s => s.id === id);
             if (index === -1) return;
             const deletedSj = shipments[index].sjNumber;
 
             if (googleSheetUrl) {
                 showToast(`Menghapus ${deletedSj} dari Google Sheet...`, 'info');
-                await postToGoogleSheet({ action: 'DELETE_SHIPMENT', id: id });
+                await postToGoogleSheet({
+                    action: 'DELETE_SHIPMENT',
+                    id: id,
+                    adminToken: ADMIN_ACCOUNT.token
+                });
             }
 
             shipments.splice(index, 1);
             saveShipments();
             renderShipments();
             closeModal('modal-detail');
-            showToast(`Riwayat ${deletedSj} telah dihapus.`, 'info');
+            showToast(`Riwayat ${deletedSj} telah dihapus oleh Admin.`, 'info');
         }
 
-        function setFilter(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-tab').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-                btn.classList.add('text-slate-600');
-            });
-            const activeTab = document.getElementById('tab-' + filter);
-            activeTab.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-            activeTab.classList.remove('text-slate-600');
-            renderShipments();
+        // =========================================================================
+        // AUTENTIKASI AKUN ADMIN (KHUSUS HAPUS RIWAYAT)
+        // =========================================================================
+        function updateAdminUI() {
+            const btn = document.getElementById('btn-admin-auth');
+            const icon = document.getElementById('admin-auth-icon');
+            const label = document.getElementById('admin-auth-label');
+            if (!btn) return;
+
+            if (isAdminLoggedIn) {
+                btn.className = 'px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition';
+                icon.className = 'fa-solid fa-user-shield';
+                label.textContent = 'Admin Aktif (Logout)';
+                btn.title = 'Klik untuk Logout Admin';
+            } else {
+                btn.className = 'px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:text-brand-600 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5 transition';
+                icon.className = 'fa-solid fa-user-lock';
+                label.textContent = 'Login Admin';
+                btn.title = 'Login sebagai Admin';
+            }
         }
 
-        let appliedDateStart = '';
-        let appliedDateEnd = '';
+        function handleAdminHeaderClick() {
+            if (isAdminLoggedIn) {
+                isAdminLoggedIn = false;
+                sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                updateAdminUI();
+                showToast('Anda telah keluar dari mode Admin.', 'info');
+            } else {
+                pendingDetailIdAfterLogin = null;
+                document.getElementById('admin-username').value = '';
+                document.getElementById('admin-password').value = '';
+                openModal('modal-admin-login');
+            }
+        }
 
-        function handleDateKeydown(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                applyDateFilter();
+        function openAdminLoginFromDetail() {
+            const currentSj = document.getElementById('det-sj').textContent;
+            const currentItem = shipments.find(s => s.sjNumber === currentSj);
+            pendingDetailIdAfterLogin = currentItem ? currentItem.id : null;
+            document.getElementById('admin-username').value = '';
+            document.getElementById('admin-password').value = '';
+            openModal('modal-admin-login');
+        }
+
+        function toggleAdminPasswordVisibility() {
+            const pwdInput = document.getElementById('admin-password');
+            const eyeIcon = document.getElementById('admin-eye-icon');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.className = 'fa-solid fa-eye-slash';
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        function handleAdminLoginSubmit(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('admin-username').value.trim();
+            const passwordInput = document.getElementById('admin-password').value;
+
+            if (usernameInput === ADMIN_ACCOUNT.username && passwordInput === ADMIN_ACCOUNT.password) {
+                isAdminLoggedIn = true;
+                sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+                updateAdminUI();
+                closeModal('modal-admin-login');
+                showToast('Login Admin berhasil! Akses hapus riwayat diaktifkan.', 'success');
+
+                if (pendingDetailIdAfterLogin) {
+                    const targetId = pendingDetailIdAfterLogin;
+                    pendingDetailIdAfterLogin = null;
+                    openDetailModal(targetId);
+                }
+            } else {
+                showToast('Username atau Password Admin salah!', 'error');
             }
         }
 
@@ -1295,7 +1453,16 @@
                 document.getElementById('det-btn-confirm').onclick = () => openReceiveModal(item.id);
             }
 
-            document.getElementById('det-btn-delete').onclick = () => deleteShipment(item.id);
+            const deleteBtn = document.getElementById('det-btn-delete');
+            const deleteLockedBtn = document.getElementById('det-btn-delete-locked');
+            if (isAdminLoggedIn) {
+                deleteBtn.classList.remove('hidden');
+                deleteLockedBtn.classList.add('hidden');
+                deleteBtn.onclick = () => deleteShipment(item.id);
+            } else {
+                deleteBtn.classList.add('hidden');
+                deleteLockedBtn.classList.remove('hidden');
+            }
             openModal('modal-detail');
         }
 
@@ -1322,7 +1489,7 @@
         function closeModal(id) {
             document.getElementById(id).classList.add('hidden');
             // Pastikan body tetap terkunci jika masih ada modal lain yang terbuka
-            const anyOpen = ['modal-pickup', 'modal-receive', 'modal-detail', 'modal-lightbox']
+            const anyOpen = ['modal-pickup', 'modal-receive', 'modal-detail', 'modal-lightbox', 'modal-admin-login']
                 .some(mId => !document.getElementById(mId).classList.contains('hidden'));
             if (!anyOpen) {
                 document.body.classList.remove('overflow-hidden');
